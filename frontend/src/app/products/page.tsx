@@ -176,7 +176,7 @@ export default function ProductsPage() {
 
   const chipCls = (active: boolean) =>
     `px-3 py-1 rounded-lg text-xs font-semibold border transition-all ${active
-      ? "bg-amber-500 text-slate-950 border-amber-500"
+      ? "bg-amber-500 text-black font-semibold border-amber-500"
       : "bg-[var(--bg-sunken)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
     }`;
 
@@ -223,7 +223,7 @@ export default function ProductsPage() {
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 Filter
                 {activeFiltersCount > 0 && (
-                  <span className="w-4 h-4 rounded-full bg-amber-500 text-slate-950 text-xs font-bold flex items-center justify-center">
+                  <span className="w-4 h-4 rounded-full bg-amber-500 text-black text-xs font-semibold flex items-center justify-center">
                     {activeFiltersCount}
                   </span>
                 )}
@@ -450,6 +450,9 @@ function ProductCard({
   onDelete: () => void;
 }) {
   const primary = p.images?.find((i) => i.is_primary) || p.images?.[0];
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const primaryUrl = primary ? getImageUrl(primary.image_url) : "";
+  const showImage = Boolean(primaryUrl && failedSrc !== primaryUrl);
   const imgCount = p.images?.length || 0;
   const isOut = p.stock === 0;
   const isLow = !isOut && p.stock <= p.min_stock;
@@ -458,19 +461,25 @@ function ProductCard({
     <div className={`rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] overflow-hidden flex flex-col hover:border-amber-500/40 transition-colors ${!p.is_active ? "opacity-60" : ""}`}>
       {/* Foto */}
       <div className="relative aspect-[4/3] bg-[var(--bg-sunken)]">
-        {primary ? (
+        {showImage ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={getImageUrl(primary.image_url)} alt={p.name} className="w-full h-full object-cover" loading="lazy" />
+          <img
+            src={primaryUrl}
+            alt={p.name}
+            onError={() => setFailedSrc(primaryUrl)}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center text-[var(--text-muted)]">
             <ImageOff className="w-8 h-8 opacity-40" />
-            <span className="text-xs mt-1">Belum ada foto</span>
+            <span className="text-xs mt-1">{primary ? "File foto tidak ditemukan" : "Belum ada foto"}</span>
           </div>
         )}
         <div className="absolute top-2 left-2 flex flex-wrap gap-1">
           {!p.is_active && <span className="px-2 py-0.5 rounded-md bg-slate-700 text-white text-xs font-bold">Nonaktif</span>}
           {isOut && <span className="px-2 py-0.5 rounded-md bg-rose-500 text-white text-xs font-bold">Habis</span>}
-          {isLow && <span className="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 text-xs font-bold">Stok Menipis</span>}
+          {isLow && <span className="px-2 py-0.5 rounded-md bg-amber-500 text-black text-xs font-semibold">Stok Menipis</span>}
         </div>
         {imgCount > 1 && (
           <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-slate-950/70 text-white text-xs font-semibold">

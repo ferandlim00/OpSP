@@ -13,6 +13,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [brandName, setBrandName] = useState("PropertiERP");
 
   // Cek sesi JWT di tab baru: jika sudah login (token aktif di localStorage), langsung lempar ke /dashboard
   useEffect(() => {
@@ -21,6 +22,14 @@ export default function LoginPage() {
       return;
     }
     setCheckingSession(false);
+    api
+      .get("/public/branding")
+      .then((res) => {
+        if (res.data?.data?.store_name) {
+          setBrandName(res.data.data.store_name);
+        }
+      })
+      .catch(() => {});
   }, [router]);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -61,10 +70,21 @@ export default function LoginPage() {
     <main className="min-h-screen flex items-center justify-center bg-[var(--bg-base)] px-4 py-12">
       <div className="max-w-md w-full space-y-6 bg-[var(--bg-surface)] p-8 rounded-xl shadow-sm border border-[var(--border)]">
 
-        {/* Brand Header — Bersih tanpa kotak logo / efek glow */}
+        {/* Brand Header — Mengikuti Nama Toko dari Pengaturan */}
         <header className="text-center space-y-1.5">
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-            Properti<span className="text-amber-500">ERP</span>
+            {(() => {
+              const parts = brandName.trim().split(/\s+/);
+              if (parts.length > 1) {
+                const last = parts.pop();
+                return (
+                  <>
+                    {parts.join(" ")} <span className="text-amber-500">{last}</span>
+                  </>
+                );
+              }
+              return brandName;
+            })()}
           </h1>
           <p className="text-xs text-[var(--text-secondary)] font-medium">
             Sistem Terpadu POS, Stok, Logistik & Keuangan

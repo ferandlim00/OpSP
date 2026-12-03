@@ -153,8 +153,8 @@ export default function SuppliersPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="relative min-w-[220px]">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
+              <div className="relative flex-1 sm:min-w-[220px]">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
                   type="text"
@@ -168,7 +168,7 @@ export default function SuppliersPage() {
               {isOwner && (
                 <button
                   onClick={() => handleOpenModal()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-all shadow-xs"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-all shadow-xs shrink-0"
                 >
                   <Plus className="w-4 h-4" />
                   Tambah Supplier

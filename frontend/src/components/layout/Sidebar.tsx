@@ -19,6 +19,7 @@ import {
     ClipboardList,
 } from "lucide-react";
 import { getUser, getToken, AuthUser } from "@/lib/auth";
+import { getImageUrl } from "@/lib/media";
 import api from "@/lib/api";
 
 interface SidebarProps {
@@ -36,6 +37,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         attendance_enabled: true,
         payroll_enabled: true,
         delivery_schedule_enabled: true,
+    });
+    const [storeBrand, setStoreBrand] = useState({
+        name: "PropertiERP",
+        logoUrl: "",
     });
 
     useEffect(() => {
@@ -77,6 +82,12 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                     payroll_enabled: d.payroll_enabled !== "false",
                     delivery_schedule_enabled: d.delivery_schedule_enabled !== "false",
                 });
+                const nextName = (d.store_name || "").trim() || "PropertiERP";
+                const nextLogo = (d.store_logo_url || "").trim();
+                setStoreBrand({ name: nextName, logoUrl: nextLogo });
+                if (typeof document !== "undefined") {
+                    document.title = `${nextName} — Sistem Operasional`;
+                }
             }
         } catch {
             // Gunakan default true jika gagal memuat
@@ -233,15 +244,36 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 className={`fixed top-0 left-0 z-50 h-full w-64 bg-[var(--bg-base)] border-r border-[var(--border)] flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-full"
                     }`}
             >
-                {/* Brand Header — Bersih tanpa logo kotak P */}
+                {/* Brand Header — Otomatis mengikuti Nama & Logo Toko dari Pengaturan */}
                 <div className="h-16 flex items-center justify-between px-6 border-b border-[var(--border)] bg-[var(--bg-surface)]">
-                    <Link href="/dashboard" className="flex flex-col">
-                        <span className="text-base font-bold tracking-tight text-[var(--text-primary)]">
-                            Properti<span className="text-amber-500">ERP</span>
-                        </span>
-                        <span className="text-xs text-[var(--text-secondary)] font-medium">
-                            Sistem Operasional
-                        </span>
+                    <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
+                        {storeBrand.logoUrl && (
+                            <img
+                                src={getImageUrl(storeBrand.logoUrl)}
+                                alt={storeBrand.name}
+                                className="w-8 h-8 rounded-lg object-cover border border-[var(--border)] shrink-0"
+                            />
+                        )}
+                        <div className="flex flex-col min-w-0">
+                            <span className="text-base font-bold tracking-tight text-[var(--text-primary)] truncate">
+                                {(() => {
+                                    const parts = storeBrand.name.trim().split(/\s+/);
+                                    if (parts.length > 1) {
+                                        const last = parts.pop();
+                                        return (
+                                            <>
+                                                {parts.join(" ")}{" "}
+                                                <span className="text-amber-500">{last}</span>
+                                            </>
+                                        );
+                                    }
+                                    return storeBrand.name;
+                                })()}
+                            </span>
+                            <span className="text-xs text-[var(--text-secondary)] font-medium truncate">
+                                Sistem Operasional
+                            </span>
+                        </div>
                     </Link>
                     <button
                         onClick={onClose}

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Menu, LogOut, Sun, Moon } from "lucide-react";
+import { Menu, LogOut, Sun, Moon, Store } from "lucide-react";
 import { clearAuthSession, getUser } from "@/lib/auth";
 import { useTheme } from "next-themes";
+import api from "@/lib/api";
 
 interface NavbarProps {
   onToggleSidebar: () => void;
@@ -15,10 +16,26 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
   const user = getUser();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [storeName, setStoreName] = useState("");
+
+  const loadStoreName = useCallback(async () => {
+    try {
+      const res = await api.get("/settings");
+      if (res.data?.success && res.data?.data?.store_name) {
+        setStoreName(res.data.data.store_name);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    loadStoreName();
+    const handler = () => loadStoreName();
+    window.addEventListener("settings-updated", handler);
+    return () => window.removeEventListener("settings-updated", handler);
+  }, [loadStoreName]);
 
   const handleLogout = () => {
     clearAuthSession();
@@ -29,8 +46,8 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
 
   return (
     <header className="h-16 bg-[var(--bg-surface)] border-b border-[var(--border)] sticky top-0 z-30 flex items-center justify-between px-4 lg:px-8 transition-colors duration-200">
-      {/* Sisi Kiri: Tombol Menu Mobile */}
-      <div className="flex items-center gap-3">
+      {/* Sisi Kiri: Tombol Menu Mobile & Identitas Aktif Toko */}
+      <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={onToggleSidebar}
           aria-label="Buka menu navigasi"
@@ -38,6 +55,12 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
         >
           <Menu className="w-5 h-5" aria-hidden="true" />
         </button>
+        {storeName && (
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] truncate">
+            <Store className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+            <span className="truncate">{storeName}</span>
+          </div>
+        )}
       </div>
 
       {/* Sisi Kanan: Status Login Minimalis & Aksi */}

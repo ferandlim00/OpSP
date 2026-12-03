@@ -22,7 +22,20 @@ import {
   DollarSign,
   ExternalLink,
   ShieldCheck,
+  ShieldAlert,
+  RefreshCw,
 } from "lucide-react";
+
+interface SecurityAuditEvent {
+  timestamp: string;
+  event_type: string;
+  ip: string;
+  method: string;
+  path: string;
+  user_id?: number;
+  user_agent: string;
+  detail: string;
+}
 
 interface GeoSearchResult {
   display_name: string;
@@ -47,6 +60,8 @@ export default function SettingsPage() {
   const [searchResults, setSearchResults] = useState<GeoSearchResult[]>([]);
   const [gmapsUrl, setGmapsUrl] = useState("");
   const [locNotice, setLocNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [auditLogs, setAuditLogs] = useState<SecurityAuditEvent[]>([]);
+  const [loadingAudit, setLoadingAudit] = useState(false);
 
   const [form, setForm] = useState<Record<string, string>>({
     store_name: "PropertiERP",
@@ -71,6 +86,20 @@ export default function SettingsPage() {
     absence_deduction_amount: "50000",
   });
 
+  const fetchAuditLogs = useCallback(async () => {
+    setLoadingAudit(true);
+    try {
+      const res = await api.get("/security/audit-logs");
+      if (res.data?.success && Array.isArray(res.data?.data)) {
+        setAuditLogs(res.data.data);
+      }
+    } catch {
+      // handled
+    } finally {
+      setLoadingAudit(false);
+    }
+  }, []);
+
   const fetchSettings = useCallback(async () => {
     setLoading(true);
     try {
@@ -92,7 +121,8 @@ export default function SettingsPage() {
       return;
     }
     fetchSettings();
-  }, [router, fetchSettings]);
+    fetchAuditLogs();
+  }, [router, fetchSettings, fetchAuditLogs]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -808,71 +838,44 @@ export default function SettingsPage() {
                       </div>
                     )}
 
-                    {/* Parameter Jam Kerja, Gaji Harian/Bulanan, & Potongan (Sesuai PLAN.md Baris 19) */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-3 border-t border-[var(--border)]">
-                      <div>
-                        <label className={labelCls}>Jam Masuk Karyawan (Opsional)</label>
-                        <input
-                          type="time"
-                          value={form.work_start_time || "08:00"}
-                          onChange={(e) =>
-                            setForm({ ...form, work_start_time: e.target.value })
-                          }
-                          className={`${inputCls} font-mono`}
-                        />
+                    {/* Parameter Jam Kerja Standar Toko (Gaji diatur spesifik per orang di Manajemen Karyawan) */}
+                    <div className="space-y-3 pt-3 border-t border-[var(--border)]">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className={labelCls}>Jam Masuk Standar Toko</label>
+                          <input
+                            type="time"
+                            value={form.work_start_time || "08:00"}
+                            onChange={(e) =>
+                              setForm({ ...form, work_start_time: e.target.value })
+                            }
+                            className={`${inputCls} font-mono`}
+                          />
+                        </div>
+                        <div>
+                          <label className={labelCls}>Jam Pulang Standar Toko</label>
+                          <input
+                            type="time"
+                            value={form.work_end_time || "17:00"}
+                            onChange={(e) =>
+                              setForm({ ...form, work_end_time: e.target.value })
+                            }
+                            className={`${inputCls} font-mono`}
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <label className={labelCls}>Jam Keluar Karyawan (Opsional)</label>
-                        <input
-                          type="time"
-                          value={form.work_end_time || "17:00"}
-                          onChange={(e) =>
-                            setForm({ ...form, work_end_time: e.target.value })
-                          }
-                          className={`${inputCls} font-mono`}
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>
-                          Nominal Potongan Gaji / Alfa (Rp)
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          value={form.absence_deduction_amount || "50000"}
-                          onChange={(e) =>
-                            setForm({ ...form, absence_deduction_amount: e.target.value })
-                          }
-                          className={`${inputCls} font-mono`}
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>
-                          Gaji per Hari Karyawan Default (Rp — Opsional)
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          value={form.default_daily_salary || "150000"}
-                          onChange={(e) =>
-                            setForm({ ...form, default_daily_salary: e.target.value })
-                          }
-                          className={`${inputCls} font-mono`}
-                        />
-                      </div>
-                      <div>
-                        <label className={labelCls}>
-                          Gaji per Bulan Karyawan Default (Rp — Opsional)
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          value={form.default_monthly_salary || "3500000"}
-                          onChange={(e) =>
-                            setForm({ ...form, default_monthly_salary: e.target.value })
-                          }
-                          className={`${inputCls} font-mono`}
-                        />
+                      <div className="p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <span className="text-[var(--text-secondary)]">
+                          <strong>Pengaturan Gaji Per Orang:</strong> Skema upah{" "}
+                          <strong>Harian, Mingguan, atau Bulanan</strong> beserta porsi jabatan (Supir, Teknisi, Admin) diatur langsung pada masing-masing akun karyawan.
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => router.push("/employees")}
+                          className="px-3 py-1.5 rounded-lg bg-amber-500 text-black font-semibold shrink-0 hover:bg-amber-400 transition-colors"
+                        >
+                          Buka Manajemen Karyawan →
+                        </button>
                       </div>
                     </div>
                   </>
@@ -895,6 +898,82 @@ export default function SettingsPage() {
               </div>
             </form>
           )}
+
+          {/* Panel Monitor Log Keamanan & Aktivitas Mencurigakan (Khusus Owner) */}
+          <section className="p-6 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+              <div>
+                <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4 text-amber-500" />
+                  <span>Monitor Keamanan & Log Aktivitas Mencurigakan (WAF & Auth Audit)</span>
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  Mencatat secara otomatis percobaan gagal login, brute-force, pelanggaran hak akses role (403), serangan XSS/SQLi, dan upaya akses file terlarang.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={fetchAuditLogs}
+                disabled={loadingAudit}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-sunken)] border border-[var(--border)] text-[var(--text-primary)] hover:border-amber-500/40 flex items-center gap-1.5 self-start sm:self-auto"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-amber-500 ${loadingAudit ? "animate-spin" : ""}`} />
+                <span>Segarkan Log</span>
+              </button>
+            </div>
+
+            {auditLogs.length === 0 ? (
+              <div className="p-8 rounded-xl bg-[var(--bg-sunken)] border border-[var(--border)] text-center space-y-1">
+                <ShieldCheck className="w-6 h-6 text-emerald-500 mx-auto" />
+                <p className="text-xs font-bold text-emerald-500">
+                  Sistem Aman — Belum Ada Aktivitas Mencurigakan Tercatat
+                </p>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Semua aktivitas WAF, CSRF, Rate Limiter, dan RBAC berjalan normal.
+                </p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto max-h-72 overflow-y-auto rounded-lg border border-[var(--border)]">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-[var(--bg-sunken)] border-b border-[var(--border)] text-[var(--text-secondary)] font-semibold">
+                      <th className="px-3 py-2.5">Waktu</th>
+                      <th className="px-3 py-2.5">Kategori Insiden</th>
+                      <th className="px-3 py-2.5">Alamat IP</th>
+                      <th className="px-3 py-2.5">Endpoint</th>
+                      <th className="px-3 py-2.5">Detail Kejadian</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border)]">
+                    {auditLogs.slice(0, 50).map((ev, idx) => (
+                      <tr key={idx} className="hover:bg-[var(--bg-sunken)]/50">
+                        <td className="px-3 py-2 font-mono text-[var(--text-muted)] whitespace-nowrap">
+                          {new Date(ev.timestamp).toLocaleString("id-ID", {
+                            dateStyle: "short",
+                            timeStyle: "medium",
+                          })}
+                        </td>
+                        <td className="px-3 py-2 whitespace-nowrap">
+                          <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-rose-500/10 text-rose-500 border border-rose-500/20">
+                            {ev.event_type}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 font-mono text-[var(--text-primary)] whitespace-nowrap">
+                          {ev.ip}
+                        </td>
+                        <td className="px-3 py-2 font-mono text-[var(--text-secondary)] whitespace-nowrap">
+                          {ev.method} {ev.path}
+                        </td>
+                        <td className="px-3 py-2 text-[var(--text-secondary)]">
+                          {ev.detail}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         </main>
       </div>
     </div>

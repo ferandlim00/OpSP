@@ -8,6 +8,12 @@ import Navbar from "@/components/layout/Navbar";
 import api from "@/lib/api";
 import { getImageUrl } from "@/lib/media";
 import { formatRupiah } from "@/utils/formatters";
+import {
+  printInvoicePDF,
+  printThermalReceiptPDF,
+  printTableReportPDF,
+  exportToCSV,
+} from "@/utils/pdfPrint";
 import { Product } from "@/types/product";
 import { Transaction, CustomerRef } from "@/types/transaction";
 import {
@@ -32,6 +38,8 @@ import {
   Camera,
   ImagePlus,
   Truck,
+  Printer,
+  Download,
 } from "lucide-react";
 
 interface CartItem {
@@ -540,10 +548,10 @@ export default function TransactionsPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2 bg-[var(--bg-surface)] p-1 rounded-lg border border-[var(--border)]">
+            <div className="flex items-center gap-2 bg-[var(--bg-surface)] p-1 rounded-lg border border-[var(--border)] w-full sm:w-auto">
               <button
                 onClick={() => setActiveTab("POS")}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                className={`flex-1 sm:flex-initial text-center px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                   activeTab === "POS"
                     ? "bg-amber-500 text-black font-semibold"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -553,7 +561,7 @@ export default function TransactionsPage() {
               </button>
               <button
                 onClick={() => setActiveTab("HISTORY")}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                className={`flex-1 sm:flex-initial text-center px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                   activeTab === "HISTORY"
                     ? "bg-amber-500 text-black font-semibold"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -581,7 +589,7 @@ export default function TransactionsPage() {
                     value={searchProduct}
                     onChange={(e) => setSearchProduct(e.target.value)}
                     placeholder="Cari nama produk atau SKU untuk ditambahkan ke keranjang..."
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border)] rounded-xl text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full pl-10 pr-4 py-2 sm:py-2.5 bg-[var(--bg-surface)] border border-[var(--border)] rounded-xl text-[11px] sm:text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
 
@@ -604,11 +612,11 @@ export default function TransactionsPage() {
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <h3 className="text-xs font-bold text-[var(--text-primary)] line-clamp-1">
+                            <h3 className="text-[11px] sm:text-xs font-bold text-[var(--text-primary)] line-clamp-1">
                               {p.name}
                             </h3>
                             <span
-                              className={`px-1.5 py-0.5 rounded text-xs font-mono font-semibold shrink-0 ${
+                              className={`px-1.5 py-0.5 rounded text-[10px] sm:text-xs font-mono font-semibold shrink-0 ${
                                 outOfStock
                                   ? "bg-rose-500/10 text-rose-500"
                                   : "bg-[var(--bg-sunken)] text-[var(--text-secondary)]"
@@ -617,17 +625,17 @@ export default function TransactionsPage() {
                               Stok: {p.stock}
                             </span>
                           </div>
-                          <p className="text-xs font-mono text-[var(--text-muted)] mt-0.5">
+                          <p className="text-[10px] sm:text-xs font-mono text-[var(--text-muted)] mt-0.5">
                             {p.sku}
                           </p>
                         </div>
 
                         <div className="pt-2 border-t border-[var(--border)] flex items-center justify-between">
                           <div className="flex flex-col">
-                            <span className="text-xs text-[var(--text-muted)]">
+                            <span className="text-[10px] sm:text-xs text-[var(--text-muted)]">
                               Harga Katalog (Acuan)
                             </span>
-                            <span className="text-xs font-bold text-amber-500 font-mono">
+                            <span className="text-[11px] sm:text-xs font-bold text-amber-500 font-mono">
                               {hasRefPrice ? formatRupiah(p.price_sell) : "Input di Kasir"}
                             </span>
                           </div>
@@ -648,26 +656,26 @@ export default function TransactionsPage() {
               </section>
 
               {/* Kanan: Keranjang & Checkout */}
-              <section className="p-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] flex flex-col justify-between space-y-5 h-fit">
-                <div className="space-y-4">
-                  <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2 border-b border-[var(--border)] pb-3">
+              <section className="p-3.5 sm:p-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] flex flex-col justify-between space-y-4 sm:space-y-5 h-fit">
+                <div className="space-y-3 sm:space-y-4">
+                  <h2 className="text-xs sm:text-sm font-bold text-[var(--text-primary)] flex items-center gap-2 border-b border-[var(--border)] pb-2.5 sm:pb-3">
                     <Receipt className="w-4 h-4 text-amber-500" />
                     Keranjang Belanja ({cart.length})
                   </h2>
 
                   {/* Daftar Item di Keranjang */}
-                  <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                  <div className="space-y-2 sm:space-y-2.5 max-h-72 overflow-y-auto pr-1">
                     {cart.map((item) => (
                       <div
                         key={item.product.ID}
-                        className="p-3 rounded-lg bg-[var(--bg-sunken)] border border-[var(--border)] space-y-2.5"
+                        className="p-2.5 sm:p-3 rounded-lg bg-[var(--bg-sunken)] border border-[var(--border)] space-y-2 sm:space-y-2.5"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="text-xs font-bold text-[var(--text-primary)]">
+                            <p className="text-[11px] sm:text-xs font-bold text-[var(--text-primary)]">
                               {item.product.name}
                             </p>
-                            <p className="text-xs font-mono text-[var(--text-muted)]">
+                            <p className="text-[10px] sm:text-xs font-mono text-[var(--text-muted)]">
                               {item.product.sku} • Acuan:{" "}
                               {item.product.price_sell > 0
                                 ? formatRupiah(item.product.price_sell)
@@ -677,14 +685,15 @@ export default function TransactionsPage() {
                           <button
                             type="button"
                             onClick={() => removeFromCart(item.product.ID)}
-                            className="text-[var(--text-muted)] hover:text-rose-500 p-1"
+                            className="text-[var(--text-muted)] hover:text-rose-500 p-1.5 rounded-lg"
+                            aria-label="Hapus item"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                          <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">
                             Harga Deal / Satuan di Kasir (Rp) *
                           </label>
                           <input
@@ -693,7 +702,7 @@ export default function TransactionsPage() {
                             value={item.dealPrice > 0 ? item.dealPrice.toLocaleString("id-ID") : ""}
                             onChange={(e) => updateDealPrice(item.product.ID, e.target.value)}
                             placeholder="Masukkan harga deal..."
-                            className="w-full px-2.5 py-1.5 bg-[var(--bg-surface)] border border-[var(--border)] rounded-md text-xs font-mono font-bold text-amber-500 placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-amber-500"
+                            className="w-full px-2.5 py-1.5 bg-[var(--bg-surface)] border border-[var(--border)] rounded-md text-[11px] sm:text-xs font-mono font-bold text-amber-500 placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-amber-500"
                           />
                         </div>
 
@@ -702,23 +711,25 @@ export default function TransactionsPage() {
                             <button
                               type="button"
                               onClick={() => updateQty(item.product.ID, -1)}
-                              className="p-1 rounded bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                              className="p-1.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                              aria-label="Kurangi jumlah"
                             >
                               <Minus className="w-3 h-3" />
                             </button>
-                            <span className="text-xs font-mono font-bold px-2">
+                            <span className="text-[11px] sm:text-xs font-mono font-bold px-2">
                               {item.qty}
                             </span>
                             <button
                               type="button"
                               onClick={() => updateQty(item.product.ID, 1)}
-                              className="p-1 rounded bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                              className="p-1.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                              aria-label="Tambah jumlah"
                             >
                               <Plus className="w-3 h-3" />
                             </button>
                           </div>
 
-                          <span className="text-xs font-mono font-bold text-[var(--text-primary)]">
+                          <span className="text-[11px] sm:text-xs font-mono font-bold text-[var(--text-primary)]">
                             {formatRupiah(item.dealPrice * item.qty)}
                           </span>
                         </div>
@@ -726,7 +737,7 @@ export default function TransactionsPage() {
                     ))}
 
                     {cart.length === 0 && (
-                      <p className="text-xs text-[var(--text-muted)] text-center py-8">
+                      <p className="text-[10px] sm:text-xs text-[var(--text-muted)] text-center py-6 sm:py-8">
                         Belum ada produk yang dipilih.
                       </p>
                     )}
@@ -734,11 +745,11 @@ export default function TransactionsPage() {
                 </div>
 
                 {/* Form Pelanggan, Pembayaran, Bukti Bayar & Total */}
-                <form onSubmit={handleCheckout} className="space-y-3 pt-3 border-t border-[var(--border)]">
+                <form onSubmit={handleCheckout} className="space-y-3 sm:space-y-3.5 pt-3 border-t border-[var(--border)]">
                   <div className="relative">
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-semibold text-[var(--text-secondary)]">
-                        Pelanggan (Cari Nama / No. HP) *
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <label className="text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] truncate">
+                        Pelanggan (Nama / HP) <span className="text-amber-500">*</span>
                       </label>
                       <button
                         type="button"
@@ -749,10 +760,10 @@ export default function TransactionsPage() {
                           }));
                           setIsNewCustOpen(true);
                         }}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30 hover:bg-amber-500 hover:text-slate-950 transition-colors"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-semibold whitespace-nowrap shrink-0 bg-amber-500/15 text-amber-500 border border-amber-500/30 hover:bg-amber-500 hover:text-black transition-colors"
                       >
-                        <UserPlus className="w-3 h-3" />
-                        + Pelanggan Baru
+                        <UserPlus className="w-3 h-3 shrink-0" />
+                        <span>+ Pelanggan Baru</span>
                       </button>
                     </div>
 
@@ -801,7 +812,7 @@ export default function TransactionsPage() {
                               setCustomerDropdownOpen(true);
                             }}
                             placeholder="Ketik nama atau nomor HP (cth: 0812...)"
-                            className="w-full pl-8 pr-3 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-amber-500"
+                            className="w-full pl-9 pr-3 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-[11px] sm:text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-amber-500"
                           />
                         </div>
 
@@ -844,7 +855,7 @@ export default function TransactionsPage() {
                                     }));
                                     setIsNewCustOpen(true);
                                   }}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 hover:bg-amber-400"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-colors"
                                 >
                                   <UserPlus className="w-3.5 h-3.5" />
                                   Daftarkan &quot;{customerQuery || "Pelanggan Baru"}&quot; Sekarang
@@ -857,15 +868,15 @@ export default function TransactionsPage() {
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                      <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">
                         Metode Bayar
                       </label>
                       <select
                         value={paymentMethod}
                         onChange={(e) => setPaymentMethod(e.target.value)}
-                        className="w-full px-2.5 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-xs text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-amber-500"
+                        className="w-full px-2.5 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-[11px] sm:text-xs text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-amber-500"
                       >
                         <option value="CASH">Tunai (Cash)</option>
                         <option value="TRANSFER">Transfer Bank</option>
@@ -874,13 +885,13 @@ export default function TransactionsPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                      <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">
                         Tipe Pembayaran
                       </label>
                       <select
                         value={paymentType}
                         onChange={(e) => setPaymentType(e.target.value as "FULL" | "DP")}
-                        className="w-full px-2.5 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-xs text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-amber-500"
+                        className="w-full px-2.5 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-[11px] sm:text-xs text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-amber-500"
                       >
                         <option value="FULL">Bayar Lunas</option>
                         <option value="DP">DP (Uang Muka)</option>
@@ -890,7 +901,7 @@ export default function TransactionsPage() {
 
                   {paymentType === "DP" && (
                     <div>
-                      <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                      <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">
                         Nominal Uang Muka / DP (Rp) *
                       </label>
                       <input
@@ -900,21 +911,21 @@ export default function TransactionsPage() {
                         value={dpAmount}
                         onChange={(e) => setDpAmount(e.target.value)}
                         placeholder="Masukkan jumlah DP yang dibayar..."
-                        className="w-full px-3 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-xs text-[var(--text-primary)] font-mono focus:outline-none focus:ring-1 focus:ring-amber-500"
+                        className="w-full px-3 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-[11px] sm:text-xs text-[var(--text-primary)] font-mono focus:outline-none focus:ring-1 focus:ring-amber-500"
                       />
                     </div>
                   )}
 
                   {/* Upload Bukti Pembayaran (Wajib untuk Bayar Lunas maupun DP) */}
                   <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1">
-                        <Camera className="w-3.5 h-3.5 text-amber-500" />
-                        <span>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <label className="text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5 min-w-0">
+                        <Camera className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                        <span className="truncate">
                           Foto Bukti Pembayaran ({paymentType === "DP" ? "DP" : "Lunas"}) *
                         </span>
                       </label>
-                      <span className="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20 font-semibold">
+                      <span className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20 font-semibold shrink-0">
                         Wajib
                       </span>
                     </div>
@@ -938,7 +949,7 @@ export default function TransactionsPage() {
                         <button
                           type="button"
                           onClick={clearCheckoutProof}
-                          className="absolute top-1.5 right-1.5 px-2 py-1 rounded bg-slate-950/85 text-rose-500 text-xs font-semibold flex items-center gap-1"
+                          className="absolute top-1.5 right-1.5 px-2 py-1 rounded bg-slate-950/85 text-rose-500 text-[10px] sm:text-xs font-semibold flex items-center gap-1"
                         >
                           <Trash2 className="w-3 h-3" />
                           Ganti
@@ -950,8 +961,8 @@ export default function TransactionsPage() {
                         onClick={() => checkoutFileRef.current?.click()}
                         className="w-full py-2.5 px-3 rounded-lg border border-dashed border-amber-500/50 bg-amber-500/5 hover:bg-amber-500/10 flex items-center justify-center gap-2 text-amber-500 transition-colors"
                       >
-                        <ImagePlus className="w-4 h-4" />
-                        <span className="text-xs font-semibold">
+                        <ImagePlus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                        <span className="text-[11px] sm:text-xs font-semibold text-center">
                           Upload Struk Transfer / QRIS / Bukti Bayar
                         </span>
                       </button>
@@ -959,7 +970,7 @@ export default function TransactionsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                    <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">
                       Potongan / Diskon Nota Tambahan (Rp)
                     </label>
                     <input
@@ -967,38 +978,38 @@ export default function TransactionsPage() {
                       min="0"
                       value={orderDiscount}
                       onChange={(e) => setOrderDiscount(e.target.value)}
-                      className="w-full px-3 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-xs text-[var(--text-primary)] font-mono focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      className="w-full px-3 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-[11px] sm:text-xs text-[var(--text-primary)] font-mono focus:outline-none focus:ring-1 focus:ring-amber-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+                    <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">
                       Catatan Transaksi / Instruksi Pengiriman
                     </label>
                     <input
                       type="text"
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
-                      placeholder="Misal: Pelunasan sisa tagihan dititip ke kurir saat barang sampai"
-                      className="w-full px-3 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-xs text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      placeholder="Misal: Sisa tagihan dititip ke kurir..."
+                      className="w-full px-3 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-[11px] sm:text-xs text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-amber-500"
                     />
                   </div>
 
                   <div className="pt-2 space-y-1">
-                    <div className="flex justify-between text-xs text-[var(--text-secondary)]">
+                    <div className="flex justify-between text-[10px] sm:text-xs text-[var(--text-secondary)]">
                       <span>Subtotal Harga Deal</span>
                       <span className="font-mono">{formatRupiah(subtotalGross)}</span>
                     </div>
-                    <div className="flex justify-between text-xs text-[var(--text-secondary)]">
+                    <div className="flex justify-between text-[10px] sm:text-xs text-[var(--text-secondary)]">
                       <span>Diskon Nota</span>
                       <span className="font-mono">- {formatRupiah(discountNum)}</span>
                     </div>
-                    <div className="flex justify-between text-sm font-bold text-[var(--text-primary)] pt-1 border-t border-[var(--border)]">
+                    <div className="flex justify-between text-xs sm:text-sm font-bold text-[var(--text-primary)] pt-1.5 border-t border-[var(--border)]">
                       <span>Total Tagihan</span>
                       <span className="font-mono text-amber-500">{formatRupiah(grandTotal)}</span>
                     </div>
                     {paymentType === "DP" && (
-                      <div className="flex justify-between text-xs font-bold text-rose-500">
+                      <div className="flex justify-between text-[10px] sm:text-xs font-bold text-rose-500">
                         <span>Sisa Tagihan (Koordinasi Pengiriman)</span>
                         <span className="font-mono">
                           {formatRupiah(Math.max(0, grandTotal - (Number(dpAmount) || 0)))}
@@ -1010,7 +1021,7 @@ export default function TransactionsPage() {
                   <button
                     type="submit"
                     disabled={submitting || cart.length === 0}
-                    className="w-full py-2.5 px-4 rounded-lg text-xs font-semibold text-black bg-amber-500 hover:bg-amber-400 disabled:opacity-50 transition-colors flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 px-4 rounded-lg text-[11px] sm:text-xs font-semibold text-black bg-amber-500 hover:bg-amber-400 disabled:opacity-50 transition-colors flex items-center justify-center gap-1.5"
                   >
                     {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
                     Proses Transaksi & Simpan Bukti Bayar
@@ -1033,9 +1044,84 @@ export default function TransactionsPage() {
                     className="w-full pl-9 pr-4 py-1.5 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
-                <span className="text-xs text-[var(--text-muted)] font-mono">
-                  Menampilkan {filteredTransactions.length} dari {transactions.length} nota
-                </span>
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <span className="text-xs text-[var(--text-muted)] font-mono">
+                    Menampilkan {filteredTransactions.length} dari {transactions.length} nota
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      exportToCSV(
+                        "Rekap_Penjualan_PropertiERP",
+                        [
+                          "No. Nota",
+                          "Tanggal",
+                          "Pelanggan",
+                          "No. HP",
+                          "Status Pesanan",
+                          "Status Bayar",
+                          "Total Tagihan (Rp)",
+                          "Sudah Dibayar (Rp)",
+                          "Sisa Tagihan (Rp)",
+                        ],
+                        filteredTransactions.map((t) => {
+                          const paid = (t.payments || []).reduce((s, p) => s + p.amount, 0);
+                          return [
+                            t.transaction_no,
+                            new Date(t.CreatedAt).toLocaleString("id-ID"),
+                            t.customer?.name || "-",
+                            t.customer?.phone || "-",
+                            t.status,
+                            t.payment_status,
+                            t.total,
+                            paid,
+                            Math.max(0, t.total - paid),
+                          ];
+                        })
+                      );
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-sunken)] border border-[var(--border)] text-[var(--text-primary)] hover:border-amber-500/40 transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>Export CSV / Excel</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const totalOmset = filteredTransactions
+                        .filter((t) => t.status !== "CANCELLED")
+                        .reduce((acc, t) => acc + (t.total || 0), 0);
+                      printTableReportPDF({
+                        title: "LAPORAN REKAPITULASI PENJUALAN",
+                        subtitle: `Total ${filteredTransactions.length} Transaksi`,
+                        columns: [
+                          "No. Nota",
+                          "Tanggal",
+                          "Pelanggan",
+                          "Status Pesanan",
+                          "Status Bayar",
+                          "Total Nota",
+                        ],
+                        rows: filteredTransactions.map((t) => [
+                          t.transaction_no,
+                          new Date(t.CreatedAt).toLocaleString("id-ID", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                          }),
+                          t.customer?.name || "-",
+                          t.status,
+                          t.payment_status,
+                          formatRupiah(t.total),
+                        ]),
+                        summaryText: `Total Nilai Penjualan Aktif: ${formatRupiah(totalOmset)} (${filteredTransactions.length} Nota)`,
+                      });
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-sunken)] border border-[var(--border)] text-[var(--text-primary)] hover:border-amber-500/40 transition-colors"
+                  >
+                    <Printer className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Cetak Rekap Penjualan PDF</span>
+                  </button>
+                </div>
               </div>
 
               <div className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] overflow-hidden shadow-xs">
@@ -1220,7 +1306,7 @@ export default function TransactionsPage() {
                                     setAddPayNote("");
                                     clearAddPayProof();
                                   }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-colors"
                                 >
                                   <CreditCard className="w-3.5 h-3.5" />
                                   Lunasi
@@ -1250,6 +1336,24 @@ export default function TransactionsPage() {
                                   Retur / Tukar
                                 </button>
                               )}
+
+                              <button
+                                onClick={() => printInvoicePDF(trx)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--bg-sunken)] border border-[var(--border)] text-[var(--text-primary)] hover:border-amber-500/40 transition-colors"
+                                title="Cetak Faktur / Nota A4 PDF"
+                              >
+                                <Printer className="w-3.5 h-3.5 text-amber-500" />
+                                Nota PDF
+                              </button>
+
+                              <button
+                                onClick={() => printThermalReceiptPDF(trx)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--bg-sunken)] border border-[var(--border)] text-[var(--text-primary)] hover:border-amber-500/40 transition-colors"
+                                title="Cetak Struk Kasir Thermal 80mm / 58mm"
+                              >
+                                <Receipt className="w-3.5 h-3.5 text-amber-500" />
+                                Struk 80mm
+                              </button>
 
                               <button
                                 onClick={() => sendWhatsAppInvoice(trx)}
@@ -1283,7 +1387,7 @@ export default function TransactionsPage() {
       {/* Modal Pelunasan DP / Cicilan + Wajib Bukti Bayar */}
       {payModalTrx && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border)] rounded-2xl shadow-xl overflow-hidden">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border)] rounded-2xl shadow-xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
               <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-amber-500" />
@@ -1406,7 +1510,7 @@ export default function TransactionsPage() {
                 <button
                   type="submit"
                   disabled={payingSaving}
-                  className="px-4 py-2 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 flex items-center gap-1.5"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-amber-500 text-black hover:bg-amber-400 flex items-center gap-1.5"
                 >
                   {payingSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   Simpan Pembayaran & Bukti
@@ -1581,7 +1685,7 @@ export default function TransactionsPage() {
                 <button
                   type="submit"
                   disabled={retSaving}
-                  className="px-4 py-2 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 flex items-center gap-1.5"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-amber-500 text-black hover:bg-amber-400 flex items-center gap-1.5"
                 >
                   {retSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {retAction === "EXCHANGE"
@@ -1597,7 +1701,7 @@ export default function TransactionsPage() {
       {/* Modal Cepat Tambah Pelanggan Baru di Kasir (Quick-Add Customer) */}
       {isNewCustOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border)] rounded-2xl shadow-xl overflow-hidden">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border)] rounded-2xl shadow-xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
               <div>
                 <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
@@ -1682,7 +1786,7 @@ export default function TransactionsPage() {
                 <button
                   type="submit"
                   disabled={newCustSaving}
-                  className="px-4 py-2 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 flex items-center gap-1.5"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-amber-500 text-black hover:bg-amber-400 flex items-center gap-1.5"
                 >
                   {newCustSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   Simpan & Pilih Pelanggan

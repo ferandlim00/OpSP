@@ -174,8 +174,11 @@ func (h *ProductHandler) GetByID(c *fiber.Ctx) error {
 
 // POST /api/products  (multipart/form-data, field foto: "images" bisa banyak)
 func (h *ProductHandler) Create(c *fiber.Ctx) error {
-	claims, _ := c.Locals("user").(*utils.JWTClaims)
-	isOwner := claims != nil && claims.Role == "OWNER"
+	claims, ok := c.Locals("user").(*utils.JWTClaims)
+	if !ok || claims == nil || claims.UserID == 0 {
+		return utils.ErrorResponse(c, fiber.StatusUnauthorized, "Sesi tidak valid atau kedaluwarsa", nil)
+	}
+	isOwner := claims.Role == "OWNER"
 
 	in, err := parseProductForm(c)
 	if err != nil {
@@ -191,7 +194,7 @@ func (h *ProductHandler) Create(c *fiber.Ctx) error {
 	if len(urls) == 0 {
 		return utils.ErrorResponse(c, fiber.StatusBadRequest, "Wajib mengunggah minimal 1 foto produk sesuai aturan bisnis", nil)
 	}
-	data, err := h.service.Create(in, urls)
+	data, err := h.service.Create(in, urls, claims.UserID)
 	if err != nil {
 		h.cleanup(urls) // DB gagal → hapus file yang terlanjur diupload
 		return utils.ErrorResponse(c, fiber.StatusBadRequest, err.Error(), nil)
@@ -204,8 +207,11 @@ func (h *ProductHandler) Create(c *fiber.Ctx) error {
 
 // PUT /api/products/:id  (multipart/form-data, tanpa foto — foto dikelola endpoint terpisah)
 func (h *ProductHandler) Update(c *fiber.Ctx) error {
-	claims, _ := c.Locals("user").(*utils.JWTClaims)
-	isOwner := claims != nil && claims.Role == "OWNER"
+	claims, ok := c.Locals("user").(*utils.JWTClaims)
+	if !ok || claims == nil || claims.UserID == 0 {
+		return utils.ErrorResponse(c, fiber.StatusUnauthorized, "Sesi tidak valid atau kedaluwarsa", nil)
+	}
+	isOwner := claims.Role == "OWNER"
 
 	id, err := parseID(c, "id")
 	if err != nil {
@@ -218,7 +224,7 @@ func (h *ProductHandler) Update(c *fiber.Ctx) error {
 	if !isOwner {
 		in.PriceBuy = nil
 	}
-	data, err := h.service.Update(id, in)
+	data, err := h.service.Update(id, in, claims.UserID)
 	if err != nil {
 		return utils.ErrorResponse(c, fiber.StatusBadRequest, err.Error(), nil)
 	}

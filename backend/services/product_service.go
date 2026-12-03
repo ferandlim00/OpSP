@@ -201,7 +201,7 @@ func (s *ProductService) generateSKU() string {
 // ─────────────────────────────────────────────
 // 3. CREATE (+ foto + stok awal tercatat)
 // ─────────────────────────────────────────────
-func (s *ProductService) Create(in ProductInput, imageURLs []string) (*models.Product, error) {
+func (s *ProductService) Create(in ProductInput, imageURLs []string, userID uint) (*models.Product, error) {
 	if err := s.validate(&in, 0); err != nil {
 		return nil, err
 	}
@@ -238,7 +238,7 @@ func (s *ProductService) Create(in ProductInput, imageURLs []string) (*models.Pr
 		}
 		if in.Stock > 0 {
 			mv := models.InventoryMovement{
-				ProductID: product.ID, UserID: 1, Type: models.MovementInbound, Quantity: in.Stock,
+				ProductID: product.ID, UserID: userID, Type: models.MovementInbound, Quantity: in.Stock,
 				Notes: "Stok awal produk",
 			}
 			if err := tx.Create(&mv).Error; err != nil {
@@ -256,7 +256,7 @@ func (s *ProductService) Create(in ProductInput, imageURLs []string) (*models.Pr
 // ─────────────────────────────────────────────
 // 4. UPDATE (perubahan stok dicatat sebagai penyesuaian)
 // ─────────────────────────────────────────────
-func (s *ProductService) Update(id uint, in ProductInput) (*models.Product, error) {
+func (s *ProductService) Update(id uint, in ProductInput, userID uint) (*models.Product, error) {
 	var p models.Product
 	if err := s.db.First(&p, id).Error; err != nil {
 		return nil, errors.New("produk tidak ditemukan")
@@ -288,7 +288,7 @@ func (s *ProductService) Update(id uint, in ProductInput) (*models.Product, erro
 				mvType, qty = models.MovementOutbound, -diff
 			}
 			mv := models.InventoryMovement{
-				ProductID: id, UserID: 1, Type: mvType, Quantity: qty,
+				ProductID: id, UserID: userID, Type: mvType, Quantity: qty,
 				Notes: fmt.Sprintf("Penyesuaian stok via edit produk (%d → %d)", oldStock, in.Stock),
 			}
 			if err := tx.Create(&mv).Error; err != nil {
@@ -390,6 +390,11 @@ func (s *ProductService) DeleteImage(productID, imageID uint) (string, error) {
 	var img models.ProductImage
 	if err := s.db.Where("id = ? AND product_id = ?", imageID, productID).First(&img).Error; err != nil {
 		return "", errors.New("foto tidak ditemukan")
+	}
+	var count int64
+	s.db.Model(&models.ProductImage{}).Where("product_id = ?", productID).Count(&count)
+	if count <= 1 {
+		return "", errors.New("produk wajib memiliki minimal 1 foto; unggah foto pengganti terlebih dahulu sebelum menghapus foto ini")
 	}
 	err := s.db.Transaction(func(tx *gorm.DB) error {
 		// Hard delete: baris foto tidak perlu disimpan

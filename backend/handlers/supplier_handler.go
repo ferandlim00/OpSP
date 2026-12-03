@@ -1,8 +1,10 @@
 package handlers
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"backend/models"
 	"backend/services"
@@ -16,10 +18,14 @@ type SupplierHandler struct {
 }
 
 type SupplierInputDTO struct {
-	Name    string `json:"name"`
-	Phone   string `json:"phone"`
-	Email   string `json:"email"`
-	Address string `json:"address"`
+	Code     string `json:"code"`
+	Name     string `json:"name"`
+	Phone    string `json:"phone"`
+	Email    string `json:"email"`
+	Address  string `json:"address"`
+	PIC      string `json:"pic"`
+	IsActive *bool  `json:"is_active"`
+	Note     string `json:"note"`
 }
 
 func NewSupplierHandler(service services.SupplierService) *SupplierHandler {
@@ -59,11 +65,25 @@ func (h *SupplierHandler) Create(c *fiber.Ctx) error {
 		return utils.ErrorResponse(c, fiber.StatusBadRequest, "Nama supplier wajib diisi", nil)
 	}
 
+	code := utils.SanitizeString(in.Code)
+	if code == "" {
+		code = fmt.Sprintf("SUP-%s", time.Now().Format("060102150405"))
+	}
+
+	isActive := true
+	if in.IsActive != nil {
+		isActive = *in.IsActive
+	}
+
 	supplier := models.Supplier{
-		Name:    name,
-		Phone:   utils.SanitizeString(in.Phone),
-		Email:   strings.TrimSpace(in.Email),
-		Address: utils.SanitizeString(in.Address),
+		Code:     code,
+		Name:     name,
+		Phone:    utils.SanitizeString(in.Phone),
+		Email:    strings.TrimSpace(in.Email),
+		Address:  utils.SanitizeString(in.Address),
+		PIC:      utils.SanitizeString(in.PIC),
+		IsActive: isActive,
+		Note:     utils.SanitizeString(in.Note),
 	}
 
 	if err := h.service.Create(&supplier); err != nil {
@@ -95,10 +115,18 @@ func (h *SupplierHandler) Update(c *fiber.Ctx) error {
 	}
 
 	existing.ID = uint(id)
+	if strings.TrimSpace(in.Code) != "" {
+		existing.Code = utils.SanitizeString(in.Code)
+	}
 	existing.Name = name
 	existing.Phone = utils.SanitizeString(in.Phone)
 	existing.Email = strings.TrimSpace(in.Email)
 	existing.Address = utils.SanitizeString(in.Address)
+	existing.PIC = utils.SanitizeString(in.PIC)
+	if in.IsActive != nil {
+		existing.IsActive = *in.IsActive
+	}
+	existing.Note = utils.SanitizeString(in.Note)
 
 	if err := h.service.Update(existing); err != nil {
 		return utils.ErrorResponse(c, fiber.StatusInternalServerError, "Gagal mengupdate supplier", err.Error())

@@ -20,30 +20,47 @@ func NewUserService(db *gorm.DB) *UserService {
 }
 
 type CreateUserInput struct {
-	Name       string  `json:"name"`
-	Username   string  `json:"username"`
-	Password   string  `json:"password"`
-	Email      string  `json:"email"`
-	RoleID     uint    `json:"role_id"`
-	Phone      string  `json:"phone"`
-	Address    string  `json:"address"`
-	BaseSalary float64 `json:"base_salary"`
+	Name          string  `json:"name"`
+	Username      string  `json:"username"`
+	Password      string  `json:"password"`
+	Email         string  `json:"email"`
+	RoleID        uint    `json:"role_id"`
+	Position      string  `json:"position"`
+	SalaryType    string  `json:"salary_type"` // DAILY, WEEKLY, MONTHLY
+	BaseSalary    float64 `json:"base_salary"`
+	LateDeduction float64 `json:"late_deduction"`
+	Phone         string  `json:"phone"`
+	Address       string  `json:"address"`
 }
 
 type UpdateUserInput struct {
-	Name       string  `json:"name"`
-	Email      string  `json:"email"`
-	RoleID     uint    `json:"role_id"`
-	Password   string  `json:"password"`
-	IsActive   *bool   `json:"is_active"`
-	Phone      string  `json:"phone"`
-	Address    string  `json:"address"`
-	BaseSalary float64 `json:"base_salary"`
+	Name          string  `json:"name"`
+	Email         string  `json:"email"`
+	RoleID        uint    `json:"role_id"`
+	Password      string  `json:"password"`
+	IsActive      *bool   `json:"is_active"`
+	Position      string  `json:"position"`
+	SalaryType    string  `json:"salary_type"` // DAILY, WEEKLY, MONTHLY
+	BaseSalary    float64 `json:"base_salary"`
+	LateDeduction float64 `json:"late_deduction"`
+	Phone         string  `json:"phone"`
+	Address       string  `json:"address"`
+}
+
+func normalizeSalaryType(raw string) models.SalaryType {
+	switch strings.ToUpper(strings.TrimSpace(raw)) {
+	case "DAILY":
+		return models.SalaryDaily
+	case "WEEKLY":
+		return models.SalaryWeekly
+	default:
+		return models.SalaryMonthly
+	}
 }
 
 func (s *UserService) GetAllUsers() ([]models.User, error) {
 	var users []models.User
-	err := s.db.Preload("Role").Find(&users).Error
+	err := s.db.Preload("Role").Preload("Employee").Order("id ASC").Find(&users).Error
 	return users, err
 }
 
@@ -94,18 +111,44 @@ func (s *UserService) CreateUser(input CreateUserInput) (*models.User, error) {
 			return err
 		}
 
-		if role.Name == models.RoleEmployee {
+		// Hanya ADMIN dan EMPLOYEE yang memiliki profil karyawan & perhitungan gaji (OWNER dikecualikan!)
+		if role.Name != models.RoleOwner {
 			var empCount int64
-			tx.Model(&models.Employee{}).Count(&empCount)
-			empCode := fmt.Sprintf("EMP-%03d", empCount+1)
+			tx.Unscoped().Model(&models.Employee{}).Count(&empCount)
+			empCode := fmt.Sprintf("EMP-%03d", createdUser.ID)
+			if empCount > 0 {
+				empCode = fmt.Sprintf("EMP-%03d", int(empCount)+1)
+			}
+
+			salType := normalizeSalaryType(input.SalaryType)
+			pos := utils.SanitizeString(input.Position)
+			if pos == "" {
+				if role.Name == models.RoleAdmin {
+					pos = "Admin / Kasir"
+				} else {
+					pos = "Staf Operasional"
+				}
+			}
+
+			baseSal := input.BaseSalary
+			if baseSal < 0 {
+				baseSal = 0
+			}
+			lateDed := input.LateDeduction
+			if lateDed < 0 {
+				lateDed = 0
+			}
 
 			employee := models.Employee{
-				UserID:       createdUser.ID,
-				EmployeeCode: empCode,
-				Name:         cleanName,
-				Phone:        utils.SanitizeString(input.Phone),
-				Address:      utils.SanitizeString(input.Address),
-				BaseSalary:   input.BaseSalary,
+				UserID:        createdUser.ID,
+				EmployeeCode:  empCode,
+				Name:          cleanName,
+				Position:      pos,
+				SalaryType:    salType,
+				BaseSalary:    baseSal,
+				LateDeduction: lateDed,
+				Phone:         utils.SanitizeString(input.Phone),
+				Address:       utils.SanitizeString(input.Address),
 			}
 
 			if err := tx.Create(&employee).Error; err != nil {
@@ -120,7 +163,7 @@ func (s *UserService) CreateUser(input CreateUserInput) (*models.User, error) {
 		return nil, err
 	}
 
-	s.db.Preload("Role").First(&createdUser, createdUser.ID)
+	s.db.Preload("Role").Preload("Employee").First(&createdUser, createdUser.ID)
 	return &createdUser, nil
 }
 
@@ -132,6 +175,11 @@ func (s *UserService) UpdateUser(id uint, input UpdateUserInput) (*models.User, 
 
 	if input.RoleID == 0 {
 		return nil, errors.New("role_id tidak valid")
+	}
+
+	var role models.Role
+	if err := s.db.First(&role, input.RoleID).Error; err != nil {
+		return nil, errors.New("role tidak ditemukan")
 	}
 
 	cleanName := utils.SanitizeString(input.Name)
@@ -158,13 +206,55 @@ func (s *UserService) UpdateUser(id uint, input UpdateUserInput) (*models.User, 
 			return err
 		}
 
+		if role.Name == models.RoleOwner {
+			// Owner tidak boleh punya skema gaji karyawan: hapus profil employee jika sebelumnya pernah ada
+			tx.Unscoped().Where("user_id = ?", user.ID).Delete(&models.Employee{})
+			return nil
+		}
+
+		salType := normalizeSalaryType(input.SalaryType)
+		pos := utils.SanitizeString(input.Position)
+		if pos == "" {
+			if role.Name == models.RoleAdmin {
+				pos = "Admin / Kasir"
+			} else {
+				pos = "Staf Operasional"
+			}
+		}
+		baseSal := input.BaseSalary
+		if baseSal < 0 {
+			baseSal = 0
+		}
+		lateDed := input.LateDeduction
+		if lateDed < 0 {
+			lateDed = 0
+		}
+
 		var emp models.Employee
 		if err := tx.Where("user_id = ?", user.ID).First(&emp).Error; err == nil {
 			emp.Name = cleanName
+			emp.Position = pos
+			emp.SalaryType = salType
+			emp.BaseSalary = baseSal
+			emp.LateDeduction = lateDed
 			emp.Phone = utils.SanitizeString(input.Phone)
 			emp.Address = utils.SanitizeString(input.Address)
-			emp.BaseSalary = input.BaseSalary
 			if err := tx.Save(&emp).Error; err != nil {
+				return err
+			}
+		} else {
+			newEmp := models.Employee{
+				UserID:        user.ID,
+				EmployeeCode:  fmt.Sprintf("EMP-%03d", user.ID),
+				Name:          cleanName,
+				Position:      pos,
+				SalaryType:    salType,
+				BaseSalary:    baseSal,
+				LateDeduction: lateDed,
+				Phone:         utils.SanitizeString(input.Phone),
+				Address:       utils.SanitizeString(input.Address),
+			}
+			if err := tx.Create(&newEmp).Error; err != nil {
 				return err
 			}
 		}
@@ -175,7 +265,7 @@ func (s *UserService) UpdateUser(id uint, input UpdateUserInput) (*models.User, 
 		return nil, err
 	}
 
-	s.db.Preload("Role").First(&user, user.ID)
+	s.db.Preload("Role").Preload("Employee").First(&user, user.ID)
 	return &user, nil
 }
 

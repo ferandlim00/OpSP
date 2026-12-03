@@ -8,6 +8,7 @@ import Navbar from "@/components/layout/Navbar";
 import api from "@/lib/api";
 import { getImageUrl } from "@/lib/media";
 import { formatRupiah } from "@/utils/formatters";
+import { printDeliveryOrderPDF } from "@/utils/pdfPrint";
 import {
   Truck,
   Plus,
@@ -29,6 +30,7 @@ import {
   Trash2,
   AlertTriangle,
   CreditCard,
+  Printer,
 } from "lucide-react";
 
 type DeliveryStatus =
@@ -806,6 +808,16 @@ export default function DeliveriesPage() {
 
                       {/* Tombol Aksi Bertahap ala Aplikasi Driver GrabCargo */}
                       <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => printDeliveryOrderPDF(d)}
+                          className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--bg-sunken)] border border-[var(--border)] text-[var(--text-primary)] hover:border-amber-500/40 transition-colors"
+                          title="Cetak Surat Jalan PDF"
+                        >
+                          <Printer className="w-3.5 h-3.5 text-amber-500" />
+                          <span>Cetak Surat Jalan PDF</span>
+                        </button>
+
                         {d.status === "SCHEDULED" && (
                           <button
                             disabled={isBusy}

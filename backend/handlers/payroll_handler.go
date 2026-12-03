@@ -33,6 +33,19 @@ func (h *PayrollHandler) GetEmployees(c *fiber.Ctx) error {
 	return utils.SuccessResponse(c, fiber.StatusOK, "Daftar karyawan berhasil diambil", data)
 }
 
+// GET /api/payrolls/calculate?user_id=...&start_date=YYYY-MM-DD&end_date=YYYY-MM-DD
+func (h *PayrollHandler) CalculatePreview(c *fiber.Ctx) error {
+	uid, _ := strconv.ParseUint(c.Query("user_id"), 10, 32)
+	startDate := c.Query("start_date", "")
+	endDate := c.Query("end_date", "")
+
+	res, err := h.service.CalculatePreview(uint(uid), startDate, endDate)
+	if err != nil {
+		return utils.ErrorResponse(c, fiber.StatusBadRequest, err.Error(), nil)
+	}
+	return utils.SuccessResponse(c, fiber.StatusOK, "Kalkulasi gaji berhasil dihitung dari presensi", res)
+}
+
 func (h *PayrollHandler) Create(c *fiber.Ctx) error {
 	var in services.CreatePayrollInput
 	if err := c.BodyParser(&in); err != nil {

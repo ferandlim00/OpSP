@@ -9,6 +9,7 @@ import { InventoryMovement, MovementType } from "@/types/inventory";
 import { Product } from "@/types/product";
 import api from "@/lib/api";
 import { getImageUrl } from "@/lib/media";
+import { printTableReportPDF, exportToCSV } from "@/utils/pdfPrint";
 import {
   Boxes,
   ArrowDownLeft,
@@ -21,6 +22,8 @@ import {
   Camera,
   ImagePlus,
   Trash2,
+  Printer,
+  Download,
 } from "lucide-react";
 
 export default function InventoryPage() {
@@ -173,8 +176,59 @@ export default function InventoryPage() {
               </p>
             </div>
 
-            {canCreateOrUpdate && (
-              <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => {
+                  exportToCSV(
+                    "Kartu_Stok_Mutasi_PropertiERP",
+                    ["Waktu", "Produk", "SKU", "Tipe Mutasi", "Kuantitas", "Keterangan"],
+                    filteredMovements.map((m) => [
+                      m.CreatedAt ? new Date(m.CreatedAt).toLocaleString("id-ID") : "-",
+                      m.product?.name || `Produk #${m.product_id}`,
+                      m.product?.sku || "-",
+                      m.type,
+                      m.quantity,
+                      m.notes || "-",
+                    ])
+                  );
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] hover:border-amber-500/40 transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 text-emerald-500" />
+                <span>Export CSV / Excel</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const totalUnits = products.reduce((acc, p) => acc + (p.stock || 0), 0);
+                  printTableReportPDF({
+                    title: "LAPORAN KARTU STOK & MUTASI INVENTORI",
+                    subtitle: `Filter: ${selectedType} (${filteredMovements.length} Riwayat Mutasi)`,
+                    columns: ["Waktu", "Produk", "SKU", "Tipe Mutasi", "Qty", "Keterangan"],
+                    rows: filteredMovements.map((m) => [
+                      m.CreatedAt
+                        ? new Date(m.CreatedAt).toLocaleString("id-ID", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                          })
+                        : "-",
+                      m.product?.name || `Produk #${m.product_id}`,
+                      m.product?.sku || "-",
+                      m.type,
+                      `${m.quantity} Unit`,
+                      m.notes || "-",
+                    ]),
+                    summaryText: `Total Stok Fisik Keseluruhan (${products.length} Produk): ${totalUnits} Unit`,
+                  });
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] hover:border-amber-500/40 transition-colors"
+              >
+                <Printer className="w-3.5 h-3.5 text-amber-500" />
+                <span>Cetak Kartu Stok PDF</span>
+              </button>
+
+              {canCreateOrUpdate && (
                 <button
                   onClick={() => setIsModalOpen(true)}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-all shadow-xs"
@@ -182,13 +236,13 @@ export default function InventoryPage() {
                   <Plus className="w-4 h-4" />
                   Catat Mutasi Stok
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           {/* Ringkasan Total Stok per Produk (Sesuai PLAN.md Baris 14) */}
           <div className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">
                 Ringkasan Total Stok per Produk
               </h2>
@@ -254,7 +308,7 @@ export default function InventoryPage() {
               </div>
             </div>
 
-            <div className="relative min-w-[220px]">
+            <div className="relative w-full sm:w-auto sm:min-w-[220px]">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
@@ -556,7 +610,7 @@ export default function InventoryPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 flex items-center gap-1.5"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-amber-500 text-black hover:bg-amber-400 flex items-center gap-1.5"
                 >
                   {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   Simpan Mutasi

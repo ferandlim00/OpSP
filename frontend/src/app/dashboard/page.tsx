@@ -290,7 +290,7 @@ export default function DashboardPage() {
         <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 pb-2 border-b border-[var(--border)]">
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                 {isEmployee ? "Dashboard Tugas Karyawan" : "Dashboard Operasional"}
               </h1>
               <p className="text-xs text-[var(--text-secondary)] font-medium mt-0.5">
@@ -463,11 +463,22 @@ export default function DashboardPage() {
                         axisLine={{ stroke: "var(--border)" }}
                       />
                       <YAxis
+                        width={54}
                         stroke="var(--text-muted)"
                         fontSize={12}
                         tickLine={false}
                         axisLine={false}
-                        tickFormatter={(v) => `${v / 1000000}jt`}
+                        allowDecimals={false}
+                        domain={[0, (dataMax: number) => (dataMax <= 0 ? 10000000 : "auto")]}
+                        tickFormatter={(v: number) => {
+                          if (!v || v === 0) return "Rp 0";
+                          if (v >= 1000000) {
+                            const jt = v / 1000000;
+                            return `${Number.isInteger(jt) ? jt : jt.toFixed(1)}jt`;
+                          }
+                          if (v >= 1000) return `${Math.round(v / 1000)}rb`;
+                          return `${Math.round(v)}`;
+                        }}
                       />
                       <Tooltip
                         contentStyle={{

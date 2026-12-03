@@ -58,6 +58,22 @@ func SetupRoutes(app *fiber.App, db *gorm.DB, cfg *config.Config) {
 		})
 	})
 
+	// Branding publik agar halaman Login ikut menampilkan Nama & Logo Toko terbaru
+	api.Get("/public/branding", func(c *fiber.Ctx) error {
+		all, err := settingService.GetAll()
+		if err != nil {
+			return utils.SuccessResponse(c, fiber.StatusOK, "Branding default", fiber.Map{
+				"store_name":     "PropertiERP",
+				"store_logo_url": "",
+			})
+		}
+		return utils.SuccessResponse(c, fiber.StatusOK, "Branding toko", fiber.Map{
+			"store_name":     all["store_name"],
+			"store_logo_url": all["store_logo_url"],
+			"store_address":  all["store_address"],
+		})
+	})
+
 	// Public (dilindungi LoginRateLimiter anti brute-force)
 	api.Post("/auth/login", middleware.LoginRateLimiter(), authHandler.Login)
 
@@ -93,6 +109,7 @@ func SetupRoutes(app *fiber.App, db *gorm.DB, cfg *config.Config) {
 	ownerOnly.Delete("users/:id", userHandler.DeleteUser)
 	ownerOnly.Get("payrolls", payrollHandler.GetAll)
 	ownerOnly.Get("payrolls/employees", payrollHandler.GetEmployees)
+	ownerOnly.Get("payrolls/calculate", payrollHandler.CalculatePreview)
 	ownerOnly.Post("payrolls", payrollHandler.Create)
 	ownerOnly.Delete("payrolls/:id", payrollHandler.Delete)
 	ownerOnly.Put("settings", settingHandler.SaveAll)

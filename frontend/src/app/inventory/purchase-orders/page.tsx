@@ -7,6 +7,7 @@ import Sidebar from "@/components/layout/Sidebar";
 import Navbar from "@/components/layout/Navbar";
 import api from "@/lib/api";
 import { formatRupiah } from "@/utils/formatters";
+import { printPurchaseOrderPDF } from "@/utils/pdfPrint";
 import {
   ClipboardList,
   Plus,
@@ -18,6 +19,7 @@ import {
   Trash2,
   X,
   Search,
+  Printer,
 } from "lucide-react";
 
 interface Supplier {
@@ -92,7 +94,7 @@ export default function PurchaseOrdersPage() {
       const [poRes, supRes, prodRes] = await Promise.allSettled([
         api.get("/purchase-orders"),
         api.get("/suppliers"),
-        api.get("/products"),
+        api.get("/products?limit=200"),
       ]);
       if (poRes.status === "fulfilled" && poRes.value.data?.data) {
         setPos(poRes.value.data.data);
@@ -101,7 +103,8 @@ export default function PurchaseOrdersPage() {
         setSuppliers(supRes.value.data.data);
       }
       if (prodRes.status === "fulfilled" && prodRes.value.data?.data) {
-        setProducts(prodRes.value.data.data);
+        const raw = prodRes.value.data.data;
+        setProducts(Array.isArray(raw) ? raw : raw.items || []);
       }
     } catch {
       // ignore
@@ -327,7 +330,7 @@ export default function PurchaseOrdersPage() {
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]">
                     {filteredPOs.map((po) => (
-                      <tr key={po.ID} className="hover:bg-[var(--bg-sunken)]/50">
+                      <tr key={po.ID} className="hover:bg-[var(--bg-sunken)]/50 transition-colors">
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="font-mono font-bold text-amber-500">
                             {po.po_number}
@@ -392,23 +395,34 @@ export default function PurchaseOrdersPage() {
                           )}
                         </td>
                         <td className="px-6 py-4 text-right whitespace-nowrap">
-                          {(po.status === "ORDERED" || po.status === "PENDING") && (
-                            <div className="inline-flex items-center gap-2">
-                              <button
-                                onClick={() => handleOpenReceive(po)}
-                                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-black hover:bg-emerald-600 flex items-center gap-1 transition-colors"
-                              >
-                                <PackageCheck className="w-3.5 h-3.5" />
-                                <span>Terima Barang</span>
-                              </button>
-                              <button
-                                onClick={() => handleCancelPO(po)}
-                                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 transition-colors"
-                              >
-                                Batal
-                              </button>
-                            </div>
-                          )}
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => printPurchaseOrderPDF(po)}
+                              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bg-sunken)] border border-[var(--border)] text-[var(--text-primary)] hover:border-amber-500/40 flex items-center gap-1 transition-colors"
+                              title="Cetak Dokumen Purchase Order PDF"
+                            >
+                              <Printer className="w-3.5 h-3.5 text-amber-500" />
+                              <span>Cetak PO PDF</span>
+                            </button>
+                            {(po.status === "ORDERED" || po.status === "PENDING") && (
+                              <>
+                                <button
+                                  onClick={() => handleOpenReceive(po)}
+                                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-black hover:bg-emerald-600 flex items-center gap-1 transition-colors"
+                                >
+                                  <PackageCheck className="w-3.5 h-3.5" />
+                                  <span>Terima Barang</span>
+                                </button>
+                                <button
+                                  onClick={() => handleCancelPO(po)}
+                                  className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 transition-colors"
+                                >
+                                  Batal
+                                </button>
+                              </>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))}

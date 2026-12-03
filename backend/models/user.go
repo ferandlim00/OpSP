@@ -13,5 +13,6 @@ type User struct {
 	Email    string `gorm:"size:100;uniqueIndex" json:"email"`
 	IsActive bool   `gorm:"default:true" json:"is_active"`
 	// Relasi
-	Role Role `gorm:"foreignKey:RoleID" json:"role,omitempty"`
+	Role     Role      `gorm:"foreignKey:RoleID" json:"role,omitempty"`
+	Employee *Employee `gorm:"foreignKey:UserID" json:"employee,omitempty"`
 }

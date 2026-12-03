@@ -158,6 +158,10 @@ export default function ProductFormModal({ open, product, categories, onClose, o
   };
 
   const deleteImage = async (img: ProductImage) => {
+    if (images.length <= 1) {
+      setError("Produk wajib memiliki minimal 1 foto. Unggah foto pengganti terlebih dahulu sebelum menghapus foto ini.");
+      return;
+    }
     if (!confirm("Hapus foto ini?")) return;
     try {
       setImgBusy(true);
@@ -263,6 +267,7 @@ export default function ProductFormModal({ open, product, categories, onClose, o
                     src={getImageUrl(img.image_url)}
                     primary={img.is_primary}
                     disabled={imgBusy}
+                    canDelete={images.length > 1}
                     onPrimary={() => setPrimary(img)}
                     onDelete={() => deleteImage(img)}
                   />
@@ -418,9 +423,9 @@ export default function ProductFormModal({ open, product, categories, onClose, o
 
 // ── Kotak foto kecil dengan tombol "jadikan utama" & "hapus" ──
 function ImageTile({
-  src, primary, disabled, onPrimary, onDelete,
+  src, primary, disabled, canDelete = true, onPrimary, onDelete,
 }: {
-  src: string; primary: boolean; disabled?: boolean; onPrimary: () => void; onDelete: () => void;
+  src: string; primary: boolean; disabled?: boolean; canDelete?: boolean; onPrimary: () => void; onDelete: () => void;
 }) {
   return (
     <div className={`relative aspect-square rounded-xl overflow-hidden border-2 group ${primary ? "border-amber-500" : "border-[var(--border)]"}`}>
@@ -437,9 +442,11 @@ function ImageTile({
             <Star className="w-3.5 h-3.5" />
           </button>
         )}
-        <button type="button" disabled={disabled} onClick={onDelete} title="Hapus foto" className="p-1.5 rounded-lg bg-rose-500 text-white hover:bg-rose-400 disabled:opacity-50">
-          <Trash2 className="w-3.5 h-3.5" />
-        </button>
+        {canDelete && (
+          <button type="button" disabled={disabled} onClick={onDelete} title="Hapus foto" className="p-1.5 rounded-lg bg-rose-500 text-white hover:bg-rose-400 disabled:opacity-50">
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        )}
       </div>
     </div>
   );
