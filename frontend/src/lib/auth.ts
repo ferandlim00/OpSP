@@ -59,6 +59,15 @@ export function setAuthSession(token: string, user: object) {
 }
 
 /**
+ * Perbarui data profil user di sesi aktif tanpa menghapus token JWT
+ */
+export function updateAuthUser(user: object) {
+    if (typeof window === "undefined") return;
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    window.dispatchEvent(new Event("user-updated"));
+}
+
+/**
  * Ambil token JWT yang tersimpan (otomatis bersihkan jika sudah melewati waktu exp)
  */
 export function getToken(): string | null {

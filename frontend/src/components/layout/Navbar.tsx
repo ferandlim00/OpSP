@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, LogOut, Sun, Moon, Store } from "lucide-react";
-import { clearAuthSession, getUser } from "@/lib/auth";
+import { Menu, LogOut, Sun, Moon, Store, UserCircle2 } from "lucide-react";
+import { clearAuthSession, getUser, AuthUser } from "@/lib/auth";
 import { useTheme } from "next-themes";
 import api from "@/lib/api";
 
@@ -13,9 +14,9 @@ interface NavbarProps {
 
 export default function Navbar({ onToggleSidebar }: NavbarProps) {
   const router = useRouter();
-  const user = getUser();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [storeName, setStoreName] = useState("");
 
   const loadStoreName = useCallback(async () => {
@@ -31,10 +32,18 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
 
   useEffect(() => {
     setMounted(true);
+    setUser(getUser());
     loadStoreName();
-    const handler = () => loadStoreName();
-    window.addEventListener("settings-updated", handler);
-    return () => window.removeEventListener("settings-updated", handler);
+
+    const handleSettings = () => loadStoreName();
+    const handleUser = () => setUser(getUser());
+
+    window.addEventListener("settings-updated", handleSettings);
+    window.addEventListener("user-updated", handleUser);
+    return () => {
+      window.removeEventListener("settings-updated", handleSettings);
+      window.removeEventListener("user-updated", handleUser);
+    };
   }, [loadStoreName]);
 
   const handleLogout = () => {
@@ -42,7 +51,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
     router.push("/login");
   };
 
-  const roleName = user?.role?.name || "OWNER";
+  const roleName = user?.role?.name || "EMPLOYEE";
 
   return (
     <header className="h-16 bg-[var(--bg-surface)] border-b border-[var(--border)] sticky top-0 z-30 flex items-center justify-between px-4 lg:px-8 transition-colors duration-200">
@@ -63,9 +72,8 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
         )}
       </div>
 
-      {/* Sisi Kanan: Status Login Minimalis & Aksi */}
+      {/* Sisi Kanan: Tema, Pintasan Profil Akun & Tombol Keluar */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-        {/* Toggle Tema */}
         {mounted && (
           <button
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -81,17 +89,21 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           </button>
         )}
 
-        {/* Status Pengguna & Role Badge Minimalis */}
-        <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[var(--bg-sunken)] border border-[var(--border)] min-w-0">
+        {/* Klik Nama / Badge Akun untuk Membuka Pengaturan Profil & Ganti Password */}
+        <Link
+          href="/profile"
+          title="Pengaturan Profil & Ganti Password Saya"
+          className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[var(--bg-sunken)] border border-[var(--border)] hover:border-amber-500/40 transition-colors min-w-0"
+        >
+          <UserCircle2 className="w-4 h-4 text-amber-500 shrink-0" />
           <span className="text-xs font-semibold text-[var(--text-primary)] max-w-[100px] sm:max-w-[180px] truncate">
-            {user?.name || "Pengguna"}
+            {mounted ? user?.name || "Profil Saya" : "Profil Saya"}
           </span>
-          <span className="px-2 py-0.5 rounded text-xs font-semibold tracking-wide uppercase bg-[var(--bg-surface)] text-amber-500 border border-[var(--border)] shrink-0">
-            {roleName}
+          <span className="px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide uppercase bg-[var(--bg-surface)] text-amber-500 border border-[var(--border)] shrink-0">
+            {mounted ? roleName : "..."}
           </span>
-        </div>
+        </Link>
 
-        {/* Tombol Logout */}
         <button
           onClick={handleLogout}
           className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-500 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 transition-colors shrink-0"

@@ -32,6 +32,14 @@ type Config struct {
 	StoreLatitude  float64
 	StoreLongitude float64
 	StoreRadius    float64 // meter
+
+	// Storage (Local atau Cloudflare R2)
+	StorageDriver     string
+	R2AccountID       string
+	R2AccessKeyID     string
+	R2SecretAccessKey string
+	R2BucketName      string
+	R2PublicURL       string
 }
 
 // Load membaca file .env, memvalidasi keamanan variabel environment, dan mengisi Config
@@ -96,8 +104,14 @@ func Load() *Config {
 		JWTExpire:      os.Getenv("JWT_EXPIRE"),
 		RefreshExpire:  os.Getenv("REFRESH_EXPIRE"),
 		AllowedOrigins: allowedOrigins,
-		StoreLatitude:  lat,
-		StoreLongitude: lng,
-		StoreRadius:    radius,
+		StoreLatitude:     lat,
+		StoreLongitude:    lng,
+		StoreRadius:       radius,
+		StorageDriver:     os.Getenv("STORAGE_DRIVER"),
+		R2AccountID:       os.Getenv("R2_ACCOUNT_ID"),
+		R2AccessKeyID:     os.Getenv("R2_ACCESS_KEY_ID"),
+		R2SecretAccessKey: os.Getenv("R2_SECRET_ACCESS_KEY"),
+		R2BucketName:      os.Getenv("R2_BUCKET_NAME"),
+		R2PublicURL:       os.Getenv("R2_PUBLIC_URL"),
 	}
 }

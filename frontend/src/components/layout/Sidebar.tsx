@@ -17,6 +17,7 @@ import {
     Building2,
     Settings,
     ClipboardList,
+    UserCircle2,
 } from "lucide-react";
 import { getUser, getToken, AuthUser } from "@/lib/auth";
 import { getImageUrl } from "@/lib/media";
@@ -97,8 +98,13 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     useEffect(() => {
         loadModuleFlags();
         const handler = () => loadModuleFlags();
+        const userHandler = () => setUser(getUser());
         window.addEventListener("settings-updated", handler);
-        return () => window.removeEventListener("settings-updated", handler);
+        window.addEventListener("user-updated", userHandler);
+        return () => {
+            window.removeEventListener("settings-updated", handler);
+            window.removeEventListener("user-updated", userHandler);
+        };
     }, [loadModuleFlags]);
 
     const menuGroups = [
@@ -202,6 +208,13 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         {
             group: "Sistem",
             items: [
+                {
+                    name: "Profil & Password",
+                    href: "/profile",
+                    icon: UserCircle2,
+                    roles: ["OWNER", "ADMIN", "EMPLOYEE"],
+                    enabled: true,
+                },
                 {
                     name: "Pengaturan",
                     href: "/settings",
@@ -326,18 +339,24 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                     })}
                 </nav>
 
-                {/* Footer User Info */}
-                <div className="p-4 border-t border-[var(--border)] bg-[var(--bg-surface)] shrink-0">
-                    <div className="flex items-center justify-between">
+                {/* Footer User Info — Klik untuk buka Profil & Ganti Password */}
+                <div className="p-3 border-t border-[var(--border)] bg-[var(--bg-surface)] shrink-0">
+                    <Link
+                        href="/profile"
+                        onClick={onClose}
+                        title="Buka Profil & Ganti Password"
+                        className="flex items-center justify-between gap-2 p-2 rounded-lg hover:bg-[var(--bg-sunken)] transition-colors"
+                    >
                         <div className="overflow-hidden min-w-0">
                             <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
-                                {mounted ? (user?.name || "Owner") : "Owner"}
+                                {mounted ? (user?.name || "Pengguna") : "Pengguna"}
                             </p>
-                            <p className="text-xs text-[var(--text-secondary)] font-medium uppercase truncate">
-                                {role}
+                            <p className="text-[11px] text-[var(--text-secondary)] font-medium uppercase truncate">
+                                {role} • Edit Profil
                             </p>
                         </div>
-                    </div>
+                        <UserCircle2 className="w-4 h-4 text-amber-500 shrink-0" />
+                    </Link>
                 </div>
             </aside>
         </>

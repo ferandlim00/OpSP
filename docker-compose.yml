@@ -16,10 +16,11 @@ services:
       - "33306:3306"
     command: --default-authentication-plugin=mysql_native_password
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
 
   backend:
     build:
@@ -37,33 +38,37 @@ services:
       JWT_SECRET: propertierp-secret-key-2026
       JWT_EXPIRE: 24h
       REFRESH_EXPIRE: 168h
-      CORS_ALLOWED_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000"
+      CORS_ALLOWED_ORIGINS: "https://app.propertiico.cc.cd,https://propertiico.cc.cd,http://localhost:3000,http://127.0.0.1:3000"
       STORE_LATITUDE: -6.2088
       STORE_LONGITUDE: 106.8456
       STORE_RADIUS_METERS: 500
     ports:
       - "8080:8080"
+    volumes:
+      - backend_uploads:/app/uploads
     depends_on:
       mysql:
         condition: service_healthy
     networks:
       - erp-network
-    restart: on-failure:5
+    restart: unless-stopped
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://api.propertiico.cc.cd/api
     container_name: erp-frontend
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8080/api
+      NEXT_PUBLIC_API_URL: https://api.propertiico.cc.cd/api
     ports:
       - "3000:3000"
     depends_on:
       - backend
     networks:
       - erp-network
-    restart: on-failure:5
+    restart: unless-stopped
 
 networks:
   erp-network:
@@ -71,3 +76,4 @@ networks:
 
 volumes:
   mysql_data:
+  backend_uploads:

@@ -28,8 +28,8 @@ func SetupRoutes(app *fiber.App, db *gorm.DB, cfg *config.Config) {
 	dashboardService := services.NewDashboardService(db)
 	purchaseOrderService := services.NewPurchaseOrderService(db)
 
-	// Penyimpanan file: lokal dulu (./uploads). Ganti ke R2Storage nanti.
-	storage := services.NewLocalStorage("./uploads", "/uploads")
+	// Penyimpanan file otomatis: LocalStorage (default) atau Cloudflare R2 jika STORAGE_DRIVER=r2 di .env
+	storage := services.NewStorageFromConfig(cfg)
 
 	// Handlers
 	authHandler := handlers.NewAuthHandler(authService)
@@ -83,6 +83,9 @@ func SetupRoutes(app *fiber.App, db *gorm.DB, cfg *config.Config) {
 		claims := c.Locals("user").(*utils.JWTClaims)
 		return utils.SuccessResponse(c, fiber.StatusOK, "Profil terverifikasi", claims)
 	})
+	protected.Get("auth/profile", authHandler.GetProfile)
+	protected.Put("auth/profile", authHandler.UpdateProfile)
+	protected.Put("auth/password", authHandler.ChangePassword)
 	protected.Get("dashboard/summary", dashboardHandler.GetSummary)
 	// Employee memiliki akses Read (R) pada Produk & Stok sesuai PLAN.md Baris 8
 	protected.Get("categories", categoryHandler.GetAll)
