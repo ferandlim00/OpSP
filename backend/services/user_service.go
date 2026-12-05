@@ -81,9 +81,18 @@ func (s *UserService) CreateUser(input CreateUserInput) (*models.User, error) {
 	}
 
 	var count int64
-	s.db.Model(&models.User{}).Where("username = ?", cleanUsername).Count(&count)
+	s.db.Unscoped().Model(&models.User{}).Where("username = ?", cleanUsername).Count(&count)
 	if count > 0 {
 		return nil, errors.New("username sudah digunakan, pilih username lain")
+	}
+
+	cleanEmail := strings.TrimSpace(input.Email)
+	if cleanEmail != "" {
+		var emailCount int64
+		s.db.Unscoped().Model(&models.User{}).Where("email = ?", cleanEmail).Count(&emailCount)
+		if emailCount > 0 {
+			return nil, errors.New("alamat email sudah terdaftar pada akun lain")
+		}
 	}
 
 	hashedPassword, err := utils.HashPassword(input.Password)
@@ -113,12 +122,7 @@ func (s *UserService) CreateUser(input CreateUserInput) (*models.User, error) {
 
 		// Hanya ADMIN dan EMPLOYEE yang memiliki profil karyawan & perhitungan gaji (OWNER dikecualikan!)
 		if role.Name != models.RoleOwner {
-			var empCount int64
-			tx.Unscoped().Model(&models.Employee{}).Count(&empCount)
-			empCode := fmt.Sprintf("EMP-%03d", createdUser.ID)
-			if empCount > 0 {
-				empCode = fmt.Sprintf("EMP-%03d", int(empCount)+1)
-			}
+			empCode := fmt.Sprintf("EMP-%04d", createdUser.ID)
 
 			salType := normalizeSalaryType(input.SalaryType)
 			pos := utils.SanitizeString(input.Position)
@@ -183,8 +187,17 @@ func (s *UserService) UpdateUser(id uint, input UpdateUserInput) (*models.User, 
 	}
 
 	cleanName := utils.SanitizeString(input.Name)
+	cleanEmail := strings.TrimSpace(input.Email)
+	if cleanEmail != "" && !strings.EqualFold(cleanEmail, user.Email) {
+		var emailCount int64
+		s.db.Unscoped().Model(&models.User{}).Where("email = ? AND id <> ?", cleanEmail, user.ID).Count(&emailCount)
+		if emailCount > 0 {
+			return nil, errors.New("alamat email sudah terdaftar pada akun lain")
+		}
+	}
+
 	user.Name = cleanName
-	user.Email = strings.TrimSpace(input.Email)
+	user.Email = cleanEmail
 	user.RoleID = input.RoleID
 	if input.IsActive != nil {
 		user.IsActive = *input.IsActive

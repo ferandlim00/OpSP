@@ -88,6 +88,10 @@ func ConnectDatabase(cfg *Config) {
 	}
 
 	repairCorruptedAutoIncrement(db, cfg.DBName)
+	// Hapus unique index lama pada users.email agar kolom Email (Opsional) yang kosong ("") tidak memicu Error 1062 Duplicate Entry
+	if db.Migrator().HasIndex(&models.User{}, "idx_users_email") {
+		_ = db.Migrator().DropIndex(&models.User{}, "idx_users_email")
+	}
 	db.Exec("SET FOREIGN_KEY_CHECKS=1")
 
 	SeedDatabase(db)
