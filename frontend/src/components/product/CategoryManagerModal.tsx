@@ -41,14 +41,14 @@ export default function CategoryManagerModal({ open, categories, onClose, onChan
   };
 
   const handleDelete = async (id: number, name: string) => {
-    if (!confirm(`Hapus permanen kategori "${name}" dari database MySQL?\nPastikan tidak ada produk yang menggunakan kategori ini.`)) return;
+    if (!confirm(`Hapus kategori "${name}"?\nPastikan tidak ada produk yang menggunakan kategori ini.`)) return;
     
     try {
       setLoading(true);
       setError("");
       setSuccessMsg("");
       await api.delete(`/categories/${id}`);
-      setSuccessMsg(`Kategori "${name}" berhasil dihapus permanen dari database.`);
+      setSuccessMsg(`Kategori "${name}" berhasil dihapus.`);
       onChanged(); // Refresh data di parent
     } catch (err: any) {
       setError(err?.response?.data?.message || "Gagal menghapus kategori. Pastikan kategori kosong.");

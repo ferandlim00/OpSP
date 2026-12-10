@@ -98,10 +98,10 @@ export default function SuppliersPage() {
   };
 
   const handleDelete = async (id: number, name: string) => {
-    if (confirm(`Hapus permanen supplier "${name}" dari database MySQL?`)) {
+    if (confirm(`Hapus supplier "${name}"?`)) {
       try {
         await api.delete(`/suppliers/${id}`);
-        notify("success", `Supplier "${name}" berhasil dihapus permanen dari database.`);
+        notify("success", `Supplier "${name}" berhasil dihapus.`);
         await fetchSuppliers();
       } catch (error: any) {
         notify("error", error.response?.data?.message || "Gagal menghapus supplier");
@@ -143,15 +143,10 @@ export default function SuppliersPage() {
 
           {/* Header & Tombol Tambah */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-amber-500" />
-                <span>Data Supplier & Vendor</span>
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                Kelola daftar mitra dan pemasok barang logistik toko.
-              </p>
-            </div>
+            <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
+              <Building2 className="w-5 h-5 text-amber-500" />
+              <span>Data Supplier & Vendor</span>
+            </h1>
 
             <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
               <div className="relative flex-1 sm:min-w-[220px]">

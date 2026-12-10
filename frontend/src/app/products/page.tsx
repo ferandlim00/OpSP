@@ -158,10 +158,10 @@ export default function ProductsPage() {
   };
 
   const handleDelete = async (p: Product) => {
-    if (!confirm(`Hapus permanen produk "${p.name}" dari database MySQL?\nFoto dan riwayat mutasi stok produk ini juga akan terhapus permanen.`)) return;
+    if (!confirm(`Hapus produk "${p.name}"?\nFoto dan riwayat stok produk ini juga akan terhapus.`)) return;
     try {
       await api.delete(`/products/${p.ID}`);
-      notify("success", `Produk "${p.name}" berhasil dihapus permanen dari database.`);
+      notify("success", `Produk "${p.name}" berhasil dihapus.`);
       fetchProducts();
     } catch (err: any) {
       notify("error", err?.response?.data?.message || "Gagal menghapus produk.");
@@ -191,15 +191,15 @@ export default function ProductsPage() {
 
           {/* ── Header ── */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)]">
-            <div>
-              <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
-                <Package className="w-5 h-5 text-amber-500" />
-                <span>Katalog Produk</span>
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                {formatNumber(meta.total)} produk · Kelola katalog, stok, harga, dan foto.
-              </p>
-            </div>
+            <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
+              <Package className="w-5 h-5 text-amber-500" />
+              <span>Katalog Produk</span>
+              {meta.total > 0 && (
+                <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--bg-sunken)] border border-[var(--border)] text-[var(--text-secondary)] tabular-nums">
+                  {formatNumber(meta.total)}
+                </span>
+              )}
+            </h1>
 
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex-1 min-w-[200px]">

@@ -7,7 +7,6 @@ import Sidebar from "@/components/layout/Sidebar";
 import Navbar from "@/components/layout/Navbar";
 import api from "@/lib/api";
 import { getImageUrl } from "@/lib/media";
-import { formatRupiah } from "@/utils/formatters";
 import { printTableReportPDF, exportToCSV } from "@/utils/pdfPrint";
 import {
   Clock,
@@ -71,9 +70,6 @@ interface DailyGroupedRow {
   checkOut?: Attendance;
   isLate: boolean;
   durationText: string;
-  dailyEarned: number;
-  deduction: number;
-  netDaily: number;
 }
 
 function toLocalYMD(d: Date): string {
@@ -245,20 +241,6 @@ export default function AttendancePage() {
         durationText = "Sedang Bekerja";
       }
 
-      // Perhitungan hak upah hari tersebut berdasarkan tipe gaji karyawan
-      let dailyEarned = 0;
-      if (val.inRec) {
-        if (salType === "DAILY") {
-          dailyEarned = baseSal;
-        } else if (salType === "WEEKLY") {
-          dailyEarned = baseSal > 0 ? Math.round(baseSal / 6) : 0;
-        } else {
-          dailyEarned = baseSal > 0 ? Math.round(baseSal / 26) : 0;
-        }
-      }
-      const deduction = val.inRec && isLate ? lateRate : 0;
-      const netDaily = Math.max(0, dailyEarned - deduction);
-
       rows.push({
         key,
         dateStr,
@@ -274,9 +256,6 @@ export default function AttendancePage() {
         checkOut: val.outRec,
         isLate,
         durationText,
-        dailyEarned,
-        deduction,
-        netDaily,
       });
     });
 
@@ -318,20 +297,17 @@ export default function AttendancePage() {
   const summaryStats = useMemo(() => {
     let presentDays = 0;
     let lateDays = 0;
-    let totalEarned = 0;
-    let totalDed = 0;
+    let openSessionDays = 0;
     filteredRows.forEach((r) => {
       if (r.checkIn) presentDays++;
       if (r.isLate) lateDays++;
-      totalEarned += r.dailyEarned;
-      totalDed += r.deduction;
+      if (r.checkIn && !r.checkOut) openSessionDays++;
     });
     return {
       presentDays,
       onTimeDays: Math.max(0, presentDays - lateDays),
       lateDays,
-      totalNet: Math.max(0, totalEarned - totalDed),
-      totalDed,
+      openSessionDays,
     };
   }, [filteredRows]);
 
@@ -435,13 +411,11 @@ export default function AttendancePage() {
       columns: [
         "Tanggal",
         "Nama & Bagian",
-        "Skema Gaji",
+        "Jadwal Kerja",
         "Jam Masuk",
         "Jam Pulang",
         "Durasi",
         "Status",
-        "Hak Upah / Hari",
-        "Potongan",
       ],
       rows: filteredRows.map((r) => [
         new Date(r.dateStr + "T00:00:00").toLocaleDateString("id-ID", {
@@ -463,12 +437,8 @@ export default function AttendancePage() {
           : "Belum Pulang",
         r.durationText,
         r.checkIn ? (r.isLate ? "Terlambat" : "Tepat Waktu") : "-",
-        formatRupiah(r.dailyEarned),
-        r.deduction > 0 ? `- ${formatRupiah(r.deduction)}` : "Rp 0",
       ]),
-      summaryText: `Subjek: ${personLabel} | Total Hadir: ${summaryStats.presentDays} Hari (${summaryStats.onTimeDays} Tepat Waktu, ${summaryStats.lateDays} Terlambat) | Estimasi Akumulasi Upah Bersih: ${formatRupiah(
-        summaryStats.totalNet
-      )}`,
+      summaryText: `Subjek: ${personLabel} | Total Hadir: ${summaryStats.presentDays} Hari (${summaryStats.onTimeDays} Tepat Waktu, ${summaryStats.lateDays} Terlambat)`,
     });
   };
 
@@ -483,14 +453,11 @@ export default function AttendancePage() {
         "Kode Karyawan",
         "Nama Karyawan",
         "Bagian / Jabatan",
-        "Skema Gaji",
+        "Jadwal Kerja",
         "Jam Masuk",
         "Jam Pulang",
         "Durasi",
         "Status Kehadiran",
-        "Upah Harian (Rp)",
-        "Potongan (Rp)",
-        "Bersih Hari Itu (Rp)",
       ],
       filteredRows.map((r) => [
         r.dateStr,
@@ -512,9 +479,6 @@ export default function AttendancePage() {
           : "-",
         r.durationText,
         r.checkIn ? (r.isLate ? "TERLAMBAT" : "TEPAT WAKTU") : "-",
-        r.dailyEarned,
-        r.deduction,
-        r.netDaily,
       ])
     );
   };
@@ -531,21 +495,10 @@ export default function AttendancePage() {
         <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-5">
           {/* Header Utama + Tombol Export Sesuai Filter */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
-                <Clock className="w-5 h-5 text-amber-500" />
-                <span>
-                  {canViewAllStaff
-                    ? "Monitoring & Histori Presensi Karyawan"
-                    : "Presensi & Riwayat Kehadiran Saya"}
-                </span>
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                {canViewAllStaff
-                  ? "Pantau kehadiran staf secara terpisah per karyawan maupun gabungan harian lengkap dengan filter rentang tanggal."
-                  : `Jam Masuk Standar Toko: ${workStartTime} WIB • Pastikan foto selfie terlihat jelas.`}
-              </p>
-            </div>
+            <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
+              <Clock className="w-5 h-5 text-amber-500" />
+              <span>{canViewAllStaff ? "Presensi Karyawan" : "Presensi Saya"}</span>
+            </h1>
 
             <div className="flex items-center gap-2 flex-wrap">
               <button
@@ -689,7 +642,7 @@ export default function AttendancePage() {
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                   <Users className="w-4 h-4 text-amber-500" />
-                  Pilih Karyawan (Klik Nama untuk Melihat Khusus Karyawan Tersebut)
+                  Filter Karyawan
                 </span>
                 {selectedEmployeeId !== "ALL" && (
                   <button
@@ -830,10 +783,10 @@ export default function AttendancePage() {
             </div>
             <div className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)]">
               <p className="text-xs text-[var(--text-secondary)]">
-                Estimasi Akumulasi Upah Periode
+                Belum Absen Pulang
               </p>
               <p className="text-xl font-bold font-mono text-amber-500 mt-1">
-                {formatRupiah(summaryStats.totalNet)}
+                {summaryStats.openSessionDays} <span className="text-xs font-normal">Hari</span>
               </p>
             </div>
           </div>
@@ -852,11 +805,10 @@ export default function AttendancePage() {
                     <tr className="border-b border-[var(--border)] bg-[var(--bg-sunken)] text-[var(--text-secondary)] font-semibold">
                       <th className="px-4 py-3.5">Tanggal</th>
                       <th className="px-4 py-3.5">Karyawan & Bagian</th>
-                      <th className="px-4 py-3.5">Skema Gaji</th>
+                      <th className="px-4 py-3.5">Jadwal Kerja</th>
                       <th className="px-4 py-3.5">Absen Masuk & Foto</th>
                       <th className="px-4 py-3.5">Absen Pulang & Foto</th>
                       <th className="px-4 py-3.5">Durasi</th>
-                      <th className="px-4 py-3.5 text-right">Estimasi Upah Hari Itu</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]">
@@ -977,24 +929,13 @@ export default function AttendancePage() {
                         <td className="px-4 py-3.5 whitespace-nowrap font-mono text-[var(--text-secondary)]">
                           {row.durationText}
                         </td>
-
-                        <td className="px-4 py-3.5 text-right whitespace-nowrap font-mono">
-                          <div className="font-bold text-amber-500">
-                            {formatRupiah(row.netDaily)}
-                          </div>
-                          {row.deduction > 0 && (
-                            <div className="text-[11px] text-rose-500">
-                              Potongan Telat: -{formatRupiah(row.deduction)}
-                            </div>
-                          )}
-                        </td>
                       </tr>
                     ))}
 
                     {filteredRows.length === 0 && (
                       <tr>
                         <td
-                          colSpan={7}
+                          colSpan={6}
                           className="px-6 py-16 text-center text-[var(--text-muted)]"
                         >
                           Belum ada catatan kehadiran karyawan pada filter tanggal & pilihan karyawan ini.

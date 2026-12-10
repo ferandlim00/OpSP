@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { isAuthenticated } from "@/lib/auth";
 import Sidebar from "@/components/layout/Sidebar";
@@ -24,6 +24,9 @@ import {
   ShieldCheck,
   ShieldAlert,
   RefreshCw,
+  Database,
+  Download,
+  Upload,
 } from "lucide-react";
 
 interface SecurityAuditEvent {
@@ -63,6 +66,13 @@ export default function SettingsPage() {
   const [auditLogs, setAuditLogs] = useState<SecurityAuditEvent[]>([]);
   const [loadingAudit, setLoadingAudit] = useState(false);
 
+  // State Backup & Restore Database (.sql)
+  const [downloadingBackup, setDownloadingBackup] = useState(false);
+  const [restoringDb, setRestoringDb] = useState(false);
+  const [restoreFile, setRestoreFile] = useState<File | null>(null);
+  const [dbNotice, setDbNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const restoreInputRef = useRef<HTMLInputElement | null>(null);
+
   const [form, setForm] = useState<Record<string, string>>({
     store_name: "PropertiERP",
     store_address: "",
@@ -99,6 +109,76 @@ export default function SettingsPage() {
       setLoadingAudit(false);
     }
   }, []);
+
+  const handleDownloadBackup = async () => {
+    setDownloadingBackup(true);
+    setDbNotice(null);
+    try {
+      const res = await api.get("/database/backup", { responseType: "blob" });
+      const blob = new Blob([res.data], { type: "application/sql;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "");
+      a.href = url;
+      a.download = `backup_database_${stamp}.sql`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setDbNotice({
+        type: "ok",
+        text: "File cadangan data berhasil diunduh. Simpan di tempat yang aman.",
+      });
+    } catch (err: any) {
+      setDbNotice({
+        type: "err",
+        text: err?.response?.data?.message || "Gagal mengunduh cadangan data.",
+      });
+    } finally {
+      setDownloadingBackup(false);
+    }
+  };
+
+  const handleRestoreDatabase = async () => {
+    if (!restoreFile) {
+      setDbNotice({
+        type: "err",
+        text: "Pilih file cadangan terlebih dahulu.",
+      });
+      return;
+    }
+    const ok = confirm(
+      `Memuat "${restoreFile.name}" akan mengganti seluruh data saat ini dengan isi file cadangan tersebut.\n\nPastikan Anda sudah menyimpan cadangan terbaru sebelum melanjutkan. Lanjutkan?`
+    );
+    if (!ok) return;
+
+    setRestoringDb(true);
+    setDbNotice(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", restoreFile);
+      const res = await api.post("/database/restore", fd, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      if (res.data?.success) {
+        setRestoreFile(null);
+        if (restoreInputRef.current) restoreInputRef.current.value = "";
+        setDbNotice({
+          type: "ok",
+          text: res.data.message || "Data toko berhasil dipulihkan.",
+        });
+        window.dispatchEvent(new Event("settings-updated"));
+        fetchSettings();
+      }
+    } catch (err: any) {
+      setDbNotice({
+        type: "err",
+        text: err?.response?.data?.message || "Gagal memulihkan data dari file cadangan.",
+      });
+    } finally {
+      setRestoringDb(false);
+    }
+  };
 
   const fetchSettings = useCallback(async () => {
     setLoading(true);
@@ -290,15 +370,10 @@ export default function SettingsPage() {
 
         <main className="flex-1 p-4 lg:p-8 max-w-4xl w-full mx-auto space-y-6">
           <header className="flex items-center justify-between">
-            <div>
-              <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
-                <Settings className="w-5 h-5 text-amber-500" />
-                <span>Pengaturan Sistem Operasional</span>
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                Konfigurasi profil toko, titik GPS presensi, dan parameter penggajian.
-              </p>
-            </div>
+            <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
+              <Settings className="w-5 h-5 text-amber-500" />
+              <span>Pengaturan Toko</span>
+            </h1>
           </header>
 
           {savedNotice && (
@@ -428,9 +503,6 @@ export default function SettingsPage() {
                     <Power className="w-4 h-4 text-amber-500" />
                     Kontrol Modul Operasional (Aktif / Nonaktif)
                   </h2>
-                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                    Nyalakan atau matikan sistem presensi, validasi lokasi GPS, pengiriman, dan penggajian sesuai kebutuhan toko Anda.
-                  </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -620,9 +692,6 @@ export default function SettingsPage() {
                     <MapPin className="w-4 h-4 text-amber-500" />
                     Lokasi Toko & Parameter Kehadiran
                   </h2>
-                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                    Pilih lokasi toko dengan 1 klik GPS, cari nama alamat, atau tempel link Google Maps — tanpa perlu mengetik angka koordinat.
-                  </p>
                 </div>
 
                 {form.attendance_enabled === "false" ? (
@@ -899,18 +968,102 @@ export default function SettingsPage() {
             </form>
           )}
 
-          {/* Panel Monitor Log Keamanan & Aktivitas Mencurigakan (Khusus Owner) */}
+          {/* Panel Cadangan & Pemulihan Data Khusus Owner */}
+          <section className="p-6 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4">
+            <div className="border-b border-[var(--border)] pb-3">
+              <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <Database className="w-4 h-4 text-amber-500" />
+                <span>Cadangan & Pemulihan Data</span>
+              </h2>
+            </div>
+
+            {dbNotice && (
+              <div
+                className={`p-3 rounded-lg border text-xs font-semibold flex items-center gap-2 ${
+                  dbNotice.type === "ok"
+                    ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500"
+                    : "bg-rose-500/10 border-rose-500/20 text-rose-500"
+                }`}
+              >
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{dbNotice.text}</span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Simpan / Unduh Cadangan Data */}
+              <div className="p-4 rounded-xl bg-[var(--bg-sunken)] border border-[var(--border)] flex flex-col justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="text-xs font-bold text-[var(--text-primary)]">
+                    1. Simpan Cadangan Data
+                  </p>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                    Unduh salinan seluruh data produk, transaksi, pelanggan, karyawan, dan pengaturan toko ke perangkat Anda.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDownloadBackup}
+                  disabled={downloadingBackup}
+                  className="px-4 py-2.5 rounded-lg text-xs font-semibold bg-amber-500 text-black hover:bg-amber-400 disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
+                >
+                  {downloadingBackup ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Download className="w-4 h-4" />
+                  )}
+                  <span>
+                    {downloadingBackup ? "Menyiapkan Cadangan..." : "Unduh Cadangan Data"}
+                  </span>
+                </button>
+              </div>
+
+              {/* Pulihkan Data Toko */}
+              <div className="p-4 rounded-xl bg-[var(--bg-sunken)] border border-[var(--border)] flex flex-col justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="text-xs font-bold text-[var(--text-primary)]">
+                    2. Pulihkan Data Toko
+                  </p>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                    Pilih file cadangan yang pernah disimpan sebelumnya untuk memulihkan seluruh data toko.
+                  </p>
+                </div>
+
+                <div className="space-y-2.5">
+                  <input
+                    ref={restoreInputRef}
+                    type="file"
+                    accept=".sql"
+                    onChange={(e) => setRestoreFile(e.target.files?.[0] || null)}
+                    className="block w-full text-xs text-[var(--text-secondary)] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-[var(--border)] file:text-xs file:font-semibold file:bg-[var(--bg-surface)] file:text-[var(--text-primary)] hover:file:border-amber-500/40"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRestoreDatabase}
+                    disabled={restoringDb || !restoreFile}
+                    className="w-full px-4 py-2.5 rounded-lg text-xs font-semibold bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] hover:border-amber-500 disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
+                  >
+                    {restoringDb ? (
+                      <Loader2 className="w-4 h-4 animate-spin text-amber-500" />
+                    ) : (
+                      <Upload className="w-4 h-4 text-amber-500" />
+                    )}
+                    <span>
+                      {restoringDb ? "Memulihkan Data..." : "Pulihkan Data"}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Panel Catatan Keamanan Sistem (Khusus Owner) */}
           <section className="p-6 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
-              <div>
-                <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4 text-amber-500" />
-                  <span>Monitor Keamanan & Log Aktivitas Mencurigakan (WAF & Auth Audit)</span>
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Mencatat secara otomatis percobaan gagal login, brute-force, pelanggaran hak akses role (403), serangan XSS/SQLi, dan upaya akses file terlarang.
-                </p>
-              </div>
+              <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 text-amber-500" />
+                <span>Catatan Keamanan Sistem</span>
+              </h2>
               <button
                 type="button"
                 onClick={fetchAuditLogs}
@@ -923,13 +1076,10 @@ export default function SettingsPage() {
             </div>
 
             {auditLogs.length === 0 ? (
-              <div className="p-8 rounded-xl bg-[var(--bg-sunken)] border border-[var(--border)] text-center space-y-1">
+              <div className="p-8 rounded-xl bg-[var(--bg-sunken)] border border-[var(--border)] text-center">
                 <ShieldCheck className="w-6 h-6 text-emerald-500 mx-auto" />
-                <p className="text-xs font-bold text-emerald-500">
-                  Sistem Aman — Belum Ada Aktivitas Mencurigakan Tercatat
-                </p>
-                <p className="text-xs text-[var(--text-muted)]">
-                  Semua aktivitas WAF, CSRF, Rate Limiter, dan RBAC berjalan normal.
+                <p className="text-xs font-bold text-emerald-500 mt-1">
+                  Sistem Aman — Belum Ada Aktivitas Mencurigakan
                 </p>
               </div>
             ) : (
@@ -939,8 +1089,8 @@ export default function SettingsPage() {
                     <tr className="bg-[var(--bg-sunken)] border-b border-[var(--border)] text-[var(--text-secondary)] font-semibold">
                       <th className="px-3 py-2.5">Waktu</th>
                       <th className="px-3 py-2.5">Kategori Insiden</th>
-                      <th className="px-3 py-2.5">Alamat IP</th>
-                      <th className="px-3 py-2.5">Endpoint</th>
+                      <th className="px-3 py-2.5">Alamat Perangkat</th>
+                      <th className="px-3 py-2.5">Halaman / Aksi</th>
                       <th className="px-3 py-2.5">Detail Kejadian</th>
                     </tr>
                   </thead>

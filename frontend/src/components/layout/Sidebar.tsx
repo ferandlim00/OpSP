@@ -87,7 +87,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 const nextLogo = (d.store_logo_url || "").trim();
                 setStoreBrand({ name: nextName, logoUrl: nextLogo });
                 if (typeof document !== "undefined") {
-                    document.title = `${nextName} — Sistem Operasional`;
+                    document.title = nextName;
                 }
             }
         } catch {
@@ -282,9 +282,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                                     }
                                     return storeBrand.name;
                                 })()}
-                            </span>
-                            <span className="text-xs text-[var(--text-secondary)] font-medium truncate">
-                                Sistem Operasional
                             </span>
                         </div>
                     </Link>

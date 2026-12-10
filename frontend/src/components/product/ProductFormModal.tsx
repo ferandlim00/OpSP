@@ -190,7 +190,7 @@ export default function ProductFormModal({ open, product, categories, onClose, o
     if (!form.name.trim()) return setError("Nama produk wajib diisi.");
     if (!form.category_id) return setError("Kategori wajib dipilih.");
     if (!isEdit && pending.length === 0) {
-      return setError("Wajib mengunggah minimal 1 foto produk sesuai aturan bisnis.");
+      return setError("Wajib mengunggah minimal 1 foto produk.");
     }
     if (form.price_sell && Number(form.price_sell) < 0) return setError("Harga jual tidak boleh negatif.");
 

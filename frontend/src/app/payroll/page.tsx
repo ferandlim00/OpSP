@@ -418,15 +418,10 @@ export default function PayrollPage() {
         <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-5">
           {/* Header */}
           <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
-                <DollarSign className="w-5 h-5 text-amber-500" />
-                <span>Penggajian Otomatis & Slip Gaji Karyawan</span>
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                Terhubung langsung ke data Presensi & skema upah tiap karyawan (Harian, Mingguan, atau Bulanan). Akun Owner otomatis dikecualikan.
-              </p>
-            </div>
+            <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
+              <DollarSign className="w-5 h-5 text-amber-500" />
+              <span>Penggajian & Slip Gaji</span>
+            </h1>
 
             <div className="flex items-center gap-2 flex-wrap">
               <button
@@ -722,15 +717,10 @@ export default function PayrollPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
           <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border)] rounded-2xl shadow-xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] sticky top-0 bg-[var(--bg-surface)] z-10">
-              <div>
-                <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                  <Calculator className="w-4 h-4 text-amber-500" />
-                  Kalkulator Gaji Otomatis & Penerbitan Slip Gaji
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Otomatis membaca skema gaji karyawan (Harian / Mingguan / Bulanan) & jumlah kehadiran nyata.
-                </p>
-              </div>
+              <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <Calculator className="w-4 h-4 text-amber-500" />
+                Kalkulator Gaji & Penerbitan Slip Gaji
+              </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"

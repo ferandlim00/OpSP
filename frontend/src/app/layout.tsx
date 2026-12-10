@@ -6,13 +6,14 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 const ibmPlexSans = IBM_Plex_Sans({
   variable: "--font-app-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600", "700"],
   display: "swap",
+  preload: true,
 });
 
 export const metadata: Metadata = {
-  title: "World Furniture — Sistem Operasional",
-  description: "Sistem Terpadu POS, Stok, Logistik & Keuangan",
+  title: "PropertiERP",
+  description: "Sistem Operasional Toko",
 };
 
 export default function RootLayout({

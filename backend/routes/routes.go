@@ -27,6 +27,7 @@ func SetupRoutes(app *fiber.App, db *gorm.DB, cfg *config.Config) {
 	settingService := services.NewSettingService(db, cfg)
 	dashboardService := services.NewDashboardService(db)
 	purchaseOrderService := services.NewPurchaseOrderService(db)
+	backupService := services.NewBackupService(db, cfg.DBName)
 
 	// Penyimpanan file otomatis: LocalStorage (default) atau Cloudflare R2 jika STORAGE_DRIVER=r2 di .env
 	storage := services.NewStorageFromConfig(cfg)
@@ -46,6 +47,7 @@ func SetupRoutes(app *fiber.App, db *gorm.DB, cfg *config.Config) {
 	settingHandler := handlers.NewSettingHandler(settingService)
 	dashboardHandler := handlers.NewDashboardHandler(dashboardService)
 	purchaseOrderHandler := handlers.NewPurchaseOrderHandler(purchaseOrderService)
+	backupHandler := handlers.NewBackupHandler(backupService)
 
 	// Base API dengan Rate Limiter umum
 	api := app.Group("/api", middleware.APIRateLimiter())
@@ -116,6 +118,8 @@ func SetupRoutes(app *fiber.App, db *gorm.DB, cfg *config.Config) {
 	ownerOnly.Post("payrolls", payrollHandler.Create)
 	ownerOnly.Delete("payrolls/:id", payrollHandler.Delete)
 	ownerOnly.Put("settings", settingHandler.SaveAll)
+	ownerOnly.Get("database/backup", backupHandler.DownloadBackup)
+	ownerOnly.Post("database/restore", backupHandler.RestoreBackup)
 	ownerOnly.Get("security/audit-logs", func(c *fiber.Ctx) error {
 		return utils.SuccessResponse(c, fiber.StatusOK, "Log audit keamanan berhasil diambil", middleware.GetSecurityAuditLogs())
 	})

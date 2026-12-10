@@ -308,3 +308,22 @@ func TestRBACRouteLockdown(t *testing.T) {
 		t.Fatalf("Log audit keamanan seharusnya mencatat aktivitas mencurigakan")
 	}
 }
+
+// 9. Test SQL Backup Splitter (Menghormati tanda titik koma ';' di dalam string literal & komentar)
+func TestBackupSQLSplitter(t *testing.T) {
+	sampleSQL := `
+-- Header backup
+SET FOREIGN_KEY_CHECKS = 0;
+/* Komentar blok; abaikan */
+INSERT INTO products (id, name, note) VALUES (1, 'Sofa L; Minimalis', 'It\'s great; really!');
+INSERT INTO settings (` + "`key`" + `, value) VALUES ('payment_info', 'BCA; Mandiri');
+SET FOREIGN_KEY_CHECKS = 1;
+`
+	stmts := SplitSQLStatements(sampleSQL)
+	if len(stmts) != 4 {
+		t.Fatalf("Seharusnya terpecah menjadi tepat 4 statement SQL, dapat: %d (%#v)", len(stmts), stmts)
+	}
+	if !strings.Contains(stmts[1], "Sofa L; Minimalis") {
+		t.Fatalf("String literal berisi ';' terpotong: %s", stmts[1])
+	}
+}

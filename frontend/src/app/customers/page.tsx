@@ -125,10 +125,10 @@ export default function CustomersPage() {
   };
 
   const handleDelete = async (c: Customer) => {
-    if (!confirm(`Hapus permanen pelanggan "${c.name}" dari database MySQL?`)) return;
+    if (!confirm(`Hapus pelanggan "${c.name}"?`)) return;
     try {
       await api.delete(`/customers/${c.ID}`);
-      notify("success", `Pelanggan "${c.name}" berhasil dihapus permanen dari database.`);
+      notify("success", `Pelanggan "${c.name}" berhasil dihapus.`);
       fetchCustomers();
     } catch (err: any) {
       notify("error", err?.response?.data?.message || "Gagal menghapus pelanggan.");
@@ -157,15 +157,10 @@ export default function CustomersPage() {
 
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)]">
-            <div>
-              <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
-                <Users className="w-5 h-5 text-amber-500" />
-                <span>Data Pelanggan</span>
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                Kelola data pelanggan toko dan riwayat pembelian.
-              </p>
-            </div>
+            <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
+              <Users className="w-5 h-5 text-amber-500" />
+              <span>Data Pelanggan</span>
+            </h1>
 
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <div className="relative flex-1 sm:flex-initial">

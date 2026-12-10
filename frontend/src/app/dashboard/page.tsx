@@ -289,16 +289,9 @@ export default function DashboardPage() {
 
         <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 pb-2 border-b border-[var(--border)]">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-                {isEmployee ? "Dashboard Tugas Karyawan" : "Dashboard Operasional"}
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] font-medium mt-0.5">
-                {isEmployee
-                  ? "Ringkasan tugas pengiriman barang dan status kehadiran Anda hari ini."
-                  : "Ringkasan performa penjualan, logistik, dan inventori toko."}
-              </p>
-            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+              {isEmployee ? "Dashboard Tugas Karyawan" : "Dashboard Operasional"}
+            </h1>
             {loading && (
               <Loader2 className="w-4 h-4 animate-spin text-amber-500" />
             )}
@@ -357,18 +350,13 @@ export default function DashboardPage() {
                 className="lg:col-span-2 p-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4"
               >
                 <div className="flex items-center justify-between">
-                  <div>
-                    <h2
-                      id="tasks-heading"
-                      className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2"
-                    >
-                      <Truck className="w-4 h-4 text-amber-500" aria-hidden="true" />
-                      Daftar Tugas Pengiriman Aktif
-                    </h2>
-                    <p className="text-xs text-[var(--text-secondary)] font-medium mt-0.5">
-                      Surat jalan yang siap dimuat atau sedang dalam perjalanan.
-                    </p>
-                  </div>
+                  <h2
+                    id="tasks-heading"
+                    className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2"
+                  >
+                    <Truck className="w-4 h-4 text-amber-500" aria-hidden="true" />
+                    Daftar Tugas Pengiriman Aktif
+                  </h2>
                   {settingsMap.delivery_schedule_enabled !== "false" && (
                     <button
                       onClick={() => router.push("/deliveries")}
@@ -438,18 +426,13 @@ export default function DashboardPage() {
                 aria-labelledby="chart-heading"
                 className="lg:col-span-2 p-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4"
               >
-                <div>
-                  <h2
-                    id="chart-heading"
-                    className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2"
-                  >
-                    <TrendingUp className="w-4 h-4 text-amber-500" aria-hidden="true" />
-                    Grafik Transaksi Bulanan
-                  </h2>
-                  <p className="text-xs text-[var(--text-secondary)] font-medium mt-0.5">
-                    Data real-time yang diperbarui otomatis berdasarkan transaksi kasir.
-                  </p>
-                </div>
+                <h2
+                  id="chart-heading"
+                  className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2"
+                >
+                  <TrendingUp className="w-4 h-4 text-amber-500" aria-hidden="true" />
+                  Grafik Transaksi Bulanan
+                </h2>
 
                 <div className="h-56 w-full pt-2">
                   <ResponsiveContainer width="100%" height="100%">
@@ -505,16 +488,9 @@ export default function DashboardPage() {
               aria-labelledby="quicklinks-heading"
               className="p-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4"
             >
-              <div>
-                <h2 id="quicklinks-heading" className="text-sm font-bold text-[var(--text-primary)]">
-                  Akses Cepat {isEmployee ? "Karyawan" : ""}
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)] font-medium mt-0.5">
-                  {isEmployee
-                    ? "Pintasan menuju menu kerja yang sesuai dengan hak akses Anda."
-                    : "Pintasan menuju modul operasional utama."}
-                </p>
-              </div>
+              <h2 id="quicklinks-heading" className="text-sm font-bold text-[var(--text-primary)]">
+                Akses Cepat {isEmployee ? "Karyawan" : ""}
+              </h2>
 
               <div className="space-y-2 pt-1">
                 {visibleQuickLinks.map((link) => {

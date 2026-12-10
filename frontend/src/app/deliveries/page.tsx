@@ -134,7 +134,7 @@ const STEPS: { key: DeliveryStatus; label: string }[] = [
   { key: "SCHEDULED", label: "1. Tugas Masuk" },
   { key: "PREPARING", label: "2. Muat Barang (Foto)" },
   { key: "IN_DELIVERY", label: "3. Dalam Perjalanan" },
-  { key: "COMPLETED", label: "4. Terkirim (Foto POD)" },
+  { key: "COMPLETED", label: "4. Terkirim" },
 ];
 
 export default function DeliveriesPage() {
@@ -584,15 +584,10 @@ export default function DeliveriesPage() {
         <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           {/* Header */}
           <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
-                <Truck className="w-5 h-5 text-amber-500" />
-                <span>Armada, Pengantaran & Koordinasi Tagihan (GrabCargo POD)</span>
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                Wajib Foto Bukti 2x (Muat & Serah Terima), Konfirmasi Jumlah Barang Aktual, serta Koordinasi Pelunasan Tagihan di Lokasi.
-              </p>
-            </div>
+            <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
+              <Truck className="w-5 h-5 text-amber-500" />
+              <span>Pengiriman & Surat Jalan</span>
+            </h1>
 
             {(role === "OWNER" || role === "ADMIN") && (
               <button
@@ -625,7 +620,7 @@ export default function DeliveriesPage() {
                   { key: "SCHEDULED", label: "1. Tugas Masuk" },
                   { key: "PREPARING", label: "2. Muat Barang" },
                   { key: "IN_DELIVERY", label: "3. Dalam Perjalanan" },
-                  { key: "COMPLETED", label: "4. Terkirim (POD)" },
+                  { key: "COMPLETED", label: "4. Terkirim" },
                   { key: "CANCELLED", label: "Dibatalkan" },
                 ].map((st) => (
                   <button
@@ -772,13 +767,13 @@ export default function DeliveriesPage() {
                           {d.status === "COMPLETED" && !hasPartialItem && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                               <CheckCircle2 className="w-3.5 h-3.5" />
-                              Terkirim Lengkap (POD Terverifikasi & Stok Dipotong)
+                              Terkirim Lengkap
                             </span>
                           )}
                           {d.status === "COMPLETED" && hasPartialItem && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-amber-500/10 text-amber-500 border border-amber-500/30">
                               <AlertTriangle className="w-3.5 h-3.5" />
-                              Terkirim Sebagian / Kurang Kirim (Stok Dipotong Sesuai Aktual)
+                              Terkirim Sebagian
                             </span>
                           )}
                           {d.status === "CANCELLED" && (
@@ -853,7 +848,7 @@ export default function DeliveriesPage() {
                             className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold bg-emerald-500 text-black hover:bg-emerald-600 disabled:opacity-50 transition-colors"
                           >
                             <Camera className="w-4 h-4" />
-                            Selesaikan & Upload Foto Serah Terima (POD)
+                            Selesaikan & Upload Foto Serah Terima
                           </button>
                         )}
 
@@ -1109,7 +1104,7 @@ export default function DeliveriesPage() {
                           <div className="font-bold text-emerald-500 flex items-center gap-1.5">
                             <Camera className="w-4 h-4" />
                             <span>
-                              Bukti Serah Terima (POD) — Diterima oleh:{" "}
+                              Bukti Serah Terima — Diterima oleh:{" "}
                               <strong className="text-[var(--text-primary)]">
                                 {d.proof?.receiver_name || "Pelanggan"}
                               </strong>
@@ -1212,15 +1207,10 @@ export default function DeliveriesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
           <div className="w-full max-w-xl bg-[var(--bg-surface)] border border-[var(--border)] rounded-2xl shadow-xl overflow-hidden max-h-[92vh] flex flex-col">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
-              <div>
-                <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                  <Truck className="w-4 h-4 text-amber-500" />
-                  Jadwalkan Pengiriman / Pengiriman Susulan (Admin)
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Cari nota berdasarkan nama pelanggan, nomor HP, nomor nota, atau nama barang.
-                </p>
-              </div>
+              <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <Truck className="w-4 h-4 text-amber-500" />
+                Jadwalkan Pengiriman
+              </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -1580,23 +1570,16 @@ export default function DeliveriesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
           <div className="w-full max-w-lg bg-[var(--bg-surface)] border border-[var(--border)] rounded-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
-              <div>
-                <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                  <Camera
-                    className={`w-4 h-4 ${
-                      proofModalMode === "PICKUP" ? "text-amber-500" : "text-emerald-500"
-                    }`}
-                  />
-                  {proofModalMode === "PICKUP"
-                    ? `Foto Bukti Persiapan & Muat Barang (${proofTarget.delivery_no})`
-                    : `Bukti Serah Terima / POD & Konfirmasi Barang (${proofTarget.delivery_no})`}
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  {proofModalMode === "PICKUP"
-                    ? "Wajib foto barang yang sudah disiapkan/dimuat ke kendaraan sebelum berangkat."
-                    : "Konfirmasi jumlah aktual barang yang diterima pelanggan & unggah foto bukti POD."}
-                </p>
-              </div>
+              <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <Camera
+                  className={`w-4 h-4 ${
+                    proofModalMode === "PICKUP" ? "text-amber-500" : "text-emerald-500"
+                  }`}
+                />
+                {proofModalMode === "PICKUP"
+                  ? `Foto Bukti Persiapan & Muat Barang (${proofTarget.delivery_no})`
+                  : `Bukti Serah Terima & Konfirmasi Barang (${proofTarget.delivery_no})`}
+              </h2>
               <button
                 onClick={closeProofModal}
                 className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -1804,15 +1787,10 @@ export default function DeliveriesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
           <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border)] rounded-2xl shadow-xl overflow-hidden">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
-              <div>
-                <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-amber-500" />
-                  Koordinasi Pelunasan Tagihan ({billModalDeliv.transaction?.transaction_no})
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Catat pelunasan tagihan yang diterima kurir/admin beserta foto bukti bayar.
-                </p>
-              </div>
+              <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-amber-500" />
+                Koordinasi Pelunasan Tagihan ({billModalDeliv.transaction?.transaction_no})
+              </h2>
               <button
                 onClick={() => {
                   clearBillProof();

@@ -51,7 +51,7 @@ export default function LoginPage() {
     } catch (err: any) {
       const message =
         err.response?.data?.message ||
-        "Gagal terhubung ke backend. Pastikan server Go Fiber di port 8080 menyala.";
+        "Tidak dapat terhubung ke server. Periksa koneksi jaringan Anda.";
       setErrorMessage(message);
     } finally {
       setLoading(false);
@@ -71,7 +71,7 @@ export default function LoginPage() {
       <div className="max-w-md w-full space-y-6 bg-[var(--bg-surface)] p-8 rounded-xl shadow-sm border border-[var(--border)]">
 
         {/* Brand Header — Mengikuti Nama Toko dari Pengaturan */}
-        <header className="text-center space-y-1.5">
+        <header className="text-center">
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             {(() => {
               const parts = brandName.trim().split(/\s+/);
@@ -86,9 +86,6 @@ export default function LoginPage() {
               return brandName;
             })()}
           </h1>
-          <p className="text-xs text-[var(--text-secondary)] font-medium">
-            Sistem Terpadu POS, Stok, Logistik & Keuangan
-          </p>
         </header>
 
         {/* Error Alert */}

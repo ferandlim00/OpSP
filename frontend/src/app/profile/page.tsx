@@ -16,7 +16,6 @@ import {
   AlertCircle,
   Eye,
   EyeOff,
-  ShieldCheck,
   Briefcase,
   Wallet,
   Crown,
@@ -136,7 +135,7 @@ export default function ProfilePage() {
         updateAuthUser(updated);
         setProfileMsg({
           type: "ok",
-          text: "Profil Anda berhasil disimpan dan disinkronkan!",
+          text: "Profil berhasil disimpan.",
         });
       }
     } catch (err: any) {
@@ -182,7 +181,7 @@ export default function ProfilePage() {
         });
         setPassMsg({
           type: "ok",
-          text: "Password akun Anda berhasil diperbarui menggunakan enkripsi Argon2id!",
+          text: "Password berhasil diperbarui.",
         });
       }
     } catch (err: any) {
@@ -216,9 +215,6 @@ export default function ProfilePage() {
               <UserCircle2 className="w-6 h-6 text-amber-500" />
               <span>Profil Saya & Keamanan Akun</span>
             </h1>
-            <p className="text-xs text-[var(--text-secondary)] mt-1">
-              Kelola informasi identitas pribadi Anda dan perbarui password login secara berkala.
-            </p>
           </header>
 
           {loading ? (
@@ -293,9 +289,6 @@ export default function ProfilePage() {
                       <UserCircle2 className="w-4 h-4 text-amber-500" />
                       <span>Informasi Profil Pribadi</span>
                     </h2>
-                    <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                      Perbarui nama tampilan, username, email, dan kontak Anda.
-                    </p>
                   </div>
 
                   {profileMsg && (
@@ -423,9 +416,6 @@ export default function ProfilePage() {
                       <Lock className="w-4 h-4 text-amber-500" />
                       <span>Ubah Password Keamanan</span>
                     </h2>
-                    <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                      Wajib memasukkan password lama Anda sebelum menetapkan password baru.
-                    </p>
                   </div>
 
                   {passMsg && (
@@ -527,13 +517,6 @@ export default function ProfilePage() {
                       placeholder="Ketik ulang password baru"
                       className={inputCls}
                     />
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-[var(--bg-sunken)] border border-[var(--border)] flex items-start gap-2 text-[11px] text-[var(--text-secondary)]">
-                    <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                    <span>
-                      Password Anda dienkripsi satu arah menggunakan algoritma <strong>Argon2id</strong> sehingga tidak pernah tersimpan dalam bentuk teks biasa di database.
-                    </span>
                   </div>
 
                   <div className="pt-2 flex justify-end">

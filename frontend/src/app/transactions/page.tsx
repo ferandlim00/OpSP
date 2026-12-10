@@ -538,15 +538,10 @@ export default function TransactionsPage() {
         <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           {/* Header & Tab Switcher */}
           <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
-                <ShoppingCart className="w-5 h-5 text-amber-500" />
-                <span>Kasir & Transaksi</span>
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] font-medium mt-0.5 max-w-2xl">
-                Wajib bukti pembayaran untuk Lunas maupun DP, terintegrasi langsung dengan koordinasi tagihan Kurir & Admin.
-              </p>
-            </div>
+            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
+              <ShoppingCart className="w-5 h-5 text-amber-500" />
+              <span>Kasir & Transaksi</span>
+            </h1>
 
             <div className="flex items-center gap-2 bg-[var(--bg-surface)] p-1 rounded-lg border border-[var(--border)] w-full sm:w-auto">
               <button
@@ -1526,15 +1521,10 @@ export default function TransactionsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
           <div className="w-full max-w-lg bg-[var(--bg-surface)] border border-[var(--border)] rounded-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
-              <div>
-                <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                  <RotateCcw className="w-4 h-4 text-amber-500" />
-                  Tukar Barang / Pengembalian Barang ({retModalTrx.transaction_no})
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Pilih mekanisme penanganan barang pasca-pengantaran beserta kondisi fisik barang.
-                </p>
-              </div>
+              <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <RotateCcw className="w-4 h-4 text-amber-500" />
+                Tukar Barang / Pengembalian Barang ({retModalTrx.transaction_no})
+              </h2>
               <button
                 onClick={() => setRetModalTrx(null)}
                 className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -1595,10 +1585,10 @@ export default function TransactionsPage() {
                   className="w-full px-3 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-xs text-[var(--text-primary)]"
                 >
                   <option value="GOOD">
-                    Kondisi Bagus / Layak Jual Kembali (Otomatis tambah stok gudang / INBOUND)
+                    Kondisi Bagus / Layak Jual Kembali (Otomatis menambah stok gudang)
                   </option>
                   <option value="DAMAGED">
-                    Kondisi Rusak / Cacat (Tidak masuk stok siap jual, dicatat ADJUSTMENT di Kartu Stok)
+                    Kondisi Rusak / Cacat (Tidak masuk stok siap jual)
                   </option>
                 </select>
               </div>
@@ -1703,15 +1693,10 @@ export default function TransactionsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
           <div className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border)] rounded-2xl shadow-xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)]">
-              <div>
-                <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                  <UserPlus className="w-4 h-4 text-amber-500" />
-                  Tambah Pelanggan Baru (Cepat dari Kasir)
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Otomatis terpilih di keranjang belanja setelah disimpan.
-                </p>
-              </div>
+              <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <UserPlus className="w-4 h-4 text-amber-500" />
+                Tambah Pelanggan Baru
+              </h2>
               <button
                 onClick={() => setIsNewCustOpen(false)}
                 className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"

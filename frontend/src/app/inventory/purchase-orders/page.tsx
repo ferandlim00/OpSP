@@ -254,15 +254,10 @@ export default function PurchaseOrdersPage() {
 
         <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
-                <ClipboardList className="w-5 h-5 text-amber-500" />
-                <span>Purchase Order (PO) & Pengadaan Barang</span>
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                Pemesanan barang ke Supplier & konfirmasi penerimaan otomatis ke stok gudang.
-              </p>
-            </div>
+            <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
+              <ClipboardList className="w-5 h-5 text-amber-500" />
+              <span>Purchase Order (PO) & Pengadaan Barang</span>
+            </h1>
 
             <button
               onClick={handleOpenCreate}
@@ -632,14 +627,9 @@ export default function PurchaseOrdersPage() {
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-[var(--bg-surface)] border border-[var(--border)] rounded-2xl max-w-xl w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-              <div>
-                <h2 className="text-sm font-bold text-[var(--text-primary)]">
-                  Konfirmasi Penerimaan Barang ({receiveTarget.po_number})
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Stok produk akan otomatis bertambah dan tercatat di Kartu Stok (INBOUND).
-                </p>
-              </div>
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">
+                Konfirmasi Penerimaan Barang ({receiveTarget.po_number})
+              </h2>
               <button
                 onClick={() => setReceiveTarget(null)}
                 className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"

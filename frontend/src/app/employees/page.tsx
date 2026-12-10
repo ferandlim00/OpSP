@@ -281,15 +281,10 @@ export default function EmployeesPage() {
         <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)]">
-            <div>
-              <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
-                <UserCog className="w-5 h-5 text-amber-500" />
-                <span>Manajemen Karyawan & Skema Gaji</span>
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                Atur akun staf, bagian pekerjaan (Supir, Teknisi, Admin, Gudang), serta skema upah Harian, Mingguan, atau Bulanan per orang.
-              </p>
-            </div>
+            <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
+              <UserCog className="w-5 h-5 text-amber-500" />
+              <span>Manajemen Karyawan & Skema Gaji</span>
+            </h1>
 
             <div className="flex items-center gap-2 flex-wrap">
               <div className="relative">
@@ -501,14 +496,9 @@ export default function EmployeesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
           <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border)] rounded-2xl shadow-2xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] sticky top-0 bg-[var(--bg-surface)] z-10">
-              <div>
-                <h2 className="text-sm font-bold text-[var(--text-primary)]">
-                  {editTarget ? `Edit Akun & Gaji — ${editTarget.name}` : "Tambah Karyawan Baru"}
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Atur hak akses sistem, posisi kerja, dan porsi penggajian karyawan.
-                </p>
-              </div>
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">
+                {editTarget ? `Edit Akun & Gaji — ${editTarget.name}` : "Tambah Karyawan Baru"}
+              </h2>
               <button
                 onClick={() => setShowModal(false)}
                 className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"

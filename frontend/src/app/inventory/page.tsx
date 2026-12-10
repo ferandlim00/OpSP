@@ -108,6 +108,14 @@ export default function InventoryPage() {
     e.target.value = "";
   };
 
+  const movementLabel = (t: string) => {
+    if (t === "INBOUND") return "Barang Masuk";
+    if (t === "OUTBOUND") return "Barang Keluar";
+    if (t === "PENDING") return "Ditahan";
+    if (t === "ADJUSTMENT") return "Penyesuaian";
+    return "Semua";
+  };
+
   const handleRecordMovement = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.product_id) {
@@ -115,7 +123,7 @@ export default function InventoryPage() {
       return;
     }
     if (form.type === "INBOUND" && !proofFile) {
-      alert("Setiap Barang Masuk (INBOUND) wajib melampirkan Foto Bukti Barang Masuk sesuai aturan bisnis!");
+      alert("Barang masuk wajib melampirkan foto bukti barang.");
       return;
     }
 
@@ -166,28 +174,23 @@ export default function InventoryPage() {
         <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
-                <Boxes className="w-5 h-5 text-amber-500" />
-                <span>Kartu Stok & Mutasi Inventori</span>
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5 max-w-2xl">
-                Riwayat barang masuk (dilengkapi lampiran foto bukti surat jalan/barang), barang keluar, dan penyesuaian stok gudang.
-              </p>
-            </div>
+            <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
+              <Boxes className="w-5 h-5 text-amber-500" />
+              <span>Kartu Stok & Mutasi Inventori</span>
+            </h1>
 
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={() => {
                   exportToCSV(
-                    "Kartu_Stok_Mutasi_PropertiERP",
+                    "Kartu_Stok_Mutasi",
                     ["Waktu", "Produk", "SKU", "Tipe Mutasi", "Kuantitas", "Keterangan"],
                     filteredMovements.map((m) => [
                       m.CreatedAt ? new Date(m.CreatedAt).toLocaleString("id-ID") : "-",
                       m.product?.name || `Produk #${m.product_id}`,
                       m.product?.sku || "-",
-                      m.type,
+                      movementLabel(m.type),
                       m.quantity,
                       m.notes || "-",
                     ])
@@ -204,7 +207,7 @@ export default function InventoryPage() {
                   const totalUnits = products.reduce((acc, p) => acc + (p.stock || 0), 0);
                   printTableReportPDF({
                     title: "LAPORAN KARTU STOK & MUTASI INVENTORI",
-                    subtitle: `Filter: ${selectedType} (${filteredMovements.length} Riwayat Mutasi)`,
+                    subtitle: `Filter: ${movementLabel(selectedType)} (${filteredMovements.length} Riwayat Mutasi)`,
                     columns: ["Waktu", "Produk", "SKU", "Tipe Mutasi", "Qty", "Keterangan"],
                     rows: filteredMovements.map((m) => [
                       m.CreatedAt
@@ -215,7 +218,7 @@ export default function InventoryPage() {
                         : "-",
                       m.product?.name || `Produk #${m.product_id}`,
                       m.product?.sku || "-",
-                      m.type,
+                      movementLabel(m.type),
                       `${m.quantity} Unit`,
                       m.notes || "-",
                     ]),
