@@ -82,7 +82,7 @@ interface DashboardSummary {
 
 const allQuickLinks = [
   {
-    label: "Kasir & Transaksi Baru",
+    label: "Transaksi Baru",
     href: "/transactions",
     icon: ShoppingCart,
     roles: ["OWNER", "ADMIN"],
@@ -398,7 +398,7 @@ export default function DashboardPage() {
                             </span>
                           </div>
                           <p className="text-xs font-semibold text-[var(--text-primary)]">
-                            {deliv.transaction?.customer?.name || "Pelanggan Toko"}{" "}
+                            {deliv.transaction?.customer?.name || "Pelanggan"}{" "}
                             {deliv.transaction?.invoice_no
                               ? `(${deliv.transaction.invoice_no})`
                               : ""}

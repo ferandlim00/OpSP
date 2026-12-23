@@ -391,7 +391,7 @@ export default function ProductFormModal({ open, product, categories, onClose, o
             <div className="col-span-2 flex items-end">
               <label className="flex items-center gap-2 cursor-pointer select-none pb-2">
                 <input type="checkbox" checked={form.is_active} onChange={(e) => set("is_active", e.target.checked)} className="w-4 h-4 accent-amber-500" />
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">Produk aktif (tampil di kasir)</span>
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">Produk aktif (tampil di transaksi)</span>
               </label>
             </div>
           </div>

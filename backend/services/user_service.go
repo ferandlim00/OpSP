@@ -128,7 +128,7 @@ func (s *UserService) CreateUser(input CreateUserInput) (*models.User, error) {
 			pos := utils.SanitizeString(input.Position)
 			if pos == "" {
 				if role.Name == models.RoleAdmin {
-					pos = "Admin / Kasir"
+					pos = "Admin Operasional"
 				} else {
 					pos = "Staf Operasional"
 				}
@@ -229,7 +229,7 @@ func (s *UserService) UpdateUser(id uint, input UpdateUserInput) (*models.User, 
 		pos := utils.SanitizeString(input.Position)
 		if pos == "" {
 			if role.Name == models.RoleAdmin {
-				pos = "Admin / Kasir"
+				pos = "Admin Operasional"
 			} else {
 				pos = "Staf Operasional"
 			}

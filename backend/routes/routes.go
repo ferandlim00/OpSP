@@ -65,7 +65,7 @@ func SetupRoutes(app *fiber.App, db *gorm.DB, cfg *config.Config) {
 		all, err := settingService.GetAll()
 		if err != nil {
 			return utils.SuccessResponse(c, fiber.StatusOK, "Branding default", fiber.Map{
-				"store_name":     "PropertiERP",
+				"store_name":     "SIM-ICO",
 				"store_logo_url": "",
 			})
 		}

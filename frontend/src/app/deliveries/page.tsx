@@ -1889,7 +1889,7 @@ export default function DeliveriesPage() {
                   type="text"
                   value={billNote}
                   onChange={(e) => setBillNote(e.target.value)}
-                  placeholder="Contoh: Uang tunai diterima kurir Budi, diserahkan ke kasir sore ini"
+                  placeholder="Contoh: Uang tunai diterima kurir Budi, diserahkan ke admin sore ini"
                   className="w-full px-3 py-2 bg-[var(--bg-sunken)] border border-[var(--border)] rounded-lg text-xs text-[var(--text-primary)]"
                 />
               </div>

@@ -150,7 +150,7 @@ func (s *TransactionService) Create(userID uint, in CreateTransactionInput) (*mo
 				unitPrice = *itemIn.Price
 			}
 			if unitPrice <= 0 {
-				return fmt.Errorf("harga deal untuk produk %q wajib diisi di kasir (lebih dari Rp 0)", product.Name)
+				return fmt.Errorf("harga deal untuk produk %q wajib diisi (lebih dari Rp 0)", product.Name)
 			}
 
 			subtotal := (unitPrice * float64(itemIn.Qty)) - itemIn.Discount

@@ -11,11 +11,11 @@ export interface StoreProfile {
 }
 
 const DEFAULT_STORE: StoreProfile = {
-  store_name: "PropertiERP — Home & Living",
-  store_address: "Jl. Raya Utama Properti No. 1, Indonesia",
+  store_name: "SIM-ICO — PT. ICO PELOPOR INDONESIA",
+  store_address: "Jl. Yos Sudarso No.2a, Kp. Seraya, Kec. Batu Ampar, Kota Batam, Kepulauan Riau 29454",
   store_phone: "-",
   store_email: "-",
-  payment_system_info: "Pembayaran Tunai / Transfer Bank Resmi Toko",
+  payment_system_info: "Pembayaran Tunai / Transfer Bank Resmi Perusahaan",
 };
 
 let cachedStore: StoreProfile | null = null;
@@ -396,7 +396,7 @@ export async function printInvoicePDF(trx: Transaction) {
     <div class="summary-wrap">
       <div class="notes-box">
         <strong>Catatan Nota:</strong><br/>
-        ${escapeHtml(trx.note || "Barang yang sudah dibeli tunduk pada ketentuan garansi/retur toko.")}
+        ${escapeHtml(trx.note || "Barang yang sudah dipesan tunduk pada ketentuan garansi/retur perusahaan.")}
         ${paymentHistoryHtml}
       </div>
       <div class="totals-box">
@@ -430,7 +430,7 @@ export async function printInvoicePDF(trx: Transaction) {
         <div class="sig-line">${escapeHtml(trx.customer?.name || "Pelanggan")}</div>
       </div>
       <div class="sig-box">
-        <div class="sig-role">Hormat Kami (Kasir / Admin)</div>
+        <div class="sig-role">Hormat Kami (Admin Operasional)</div>
         <div class="sig-line">${escapeHtml(store.store_name)}</div>
       </div>
     </div>

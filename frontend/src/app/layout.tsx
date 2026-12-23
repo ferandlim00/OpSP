@@ -12,8 +12,8 @@ const ibmPlexSans = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "PropertiERP",
-  description: "Sistem Operasional Toko",
+  title: "SIM-ICO",
+  description: "Sistem Informasi Manajemen Internal Perusahaan",
 };
 
 export default function RootLayout({

@@ -74,8 +74,8 @@ const POSITION_PRESETS = [
   "Supir / Kurir",
   "Teknisi / Perakit",
   "Staf Gudang",
-  "Admin / Kasir",
-  "Sales Toko",
+  "Admin Operasional",
+  "Staf Penjualan",
 ];
 
 function salaryTypeLabel(st?: SalaryType) {
@@ -198,7 +198,7 @@ export default function EmployeesPage() {
       is_active: u.is_active,
       position:
         u.employee?.position ||
-        (u.role?.name === "ADMIN" ? "Admin / Kasir" : "Staf Operasional"),
+        (u.role?.name === "ADMIN" ? "Admin Operasional" : "Staf Operasional"),
       salary_type: (u.employee?.salary_type as SalaryType) || "MONTHLY",
       base_salary: String(u.employee?.base_salary ?? 0),
       late_deduction: String(u.employee?.late_deduction ?? 0),
@@ -388,7 +388,7 @@ export default function EmployeesPage() {
                               <Briefcase className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                               {u.employee?.position ||
                                 (u.role?.name === "ADMIN"
-                                  ? "Admin / Kasir"
+                                  ? "Admin Operasional"
                                   : "Staf Operasional")}
                             </span>
                             <span
@@ -630,7 +630,7 @@ export default function EmployeesPage() {
                       type="text"
                       value={form.position}
                       onChange={(e) => setForm({ ...form, position: e.target.value })}
-                      placeholder="Ketik jabatan spesifik (misal: Supir Truk, Teknisi Kayu, Kasir)..."
+                      placeholder="Ketik jabatan spesifik (misal: Supir, Teknisi, Admin Operasional)..."
                       className={inputCls}
                     />
                   </div>

@@ -40,7 +40,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         delivery_schedule_enabled: true,
     });
     const [storeBrand, setStoreBrand] = useState({
-        name: "PropertiERP",
+        name: "SIM-ICO",
         logoUrl: "",
     });
 
@@ -83,7 +83,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                     payroll_enabled: d.payroll_enabled !== "false",
                     delivery_schedule_enabled: d.delivery_schedule_enabled !== "false",
                 });
-                const nextName = (d.store_name || "").trim() || "PropertiERP";
+                const nextName = (d.store_name || "").trim() || "SIM-ICO";
                 const nextLogo = (d.store_logo_url || "").trim();
                 setStoreBrand({ name: nextName, logoUrl: nextLogo });
                 if (typeof document !== "undefined") {
@@ -119,7 +119,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                     enabled: true,
                 },
                 {
-                    name: "Kasir & Transaksi",
+                    name: "Transaksi",
                     href: "/transactions",
                     icon: ShoppingCart,
                     roles: ["OWNER", "ADMIN"],

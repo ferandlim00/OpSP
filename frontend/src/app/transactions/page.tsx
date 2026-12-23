@@ -485,7 +485,7 @@ export default function TransactionsPage() {
       .join("\n");
 
     const text = [
-      `*NOTA PEMBELIAN — PropertiERP*`,
+      `*NOTA TRANSAKSI — SIM-ICO*`,
       `No. Nota: *${trx.transaction_no}*`,
       `Pelanggan: ${trx.customer?.name || "-"}`,
       `Status Bayar: *${trx.payment_status}*`,
@@ -540,7 +540,7 @@ export default function TransactionsPage() {
           <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
             <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
               <ShoppingCart className="w-5 h-5 text-amber-500" />
-              <span>Kasir & Transaksi</span>
+              <span>Transaksi & Pembayaran</span>
             </h1>
 
             <div className="flex items-center gap-2 bg-[var(--bg-surface)] p-1 rounded-lg border border-[var(--border)] w-full sm:w-auto">
@@ -552,7 +552,7 @@ export default function TransactionsPage() {
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                Mesin Kasir (POS)
+                Input Transaksi
               </button>
               <button
                 onClick={() => setActiveTab("HISTORY")}
@@ -570,7 +570,7 @@ export default function TransactionsPage() {
           {loading ? (
             <div className="p-12 flex flex-col items-center justify-center gap-2 text-[var(--text-muted)]">
               <Loader2 className="w-6 h-6 animate-spin text-amber-500" />
-              <span className="text-xs font-medium">Memuat data kasir...</span>
+              <span className="text-xs font-medium">Memuat data transaksi...</span>
             </div>
           ) : activeTab === "POS" ? (
             /* ── TAB 1: MESIN KASIR (POS) ── */
@@ -631,7 +631,7 @@ export default function TransactionsPage() {
                               Harga Katalog (Acuan)
                             </span>
                             <span className="text-[11px] sm:text-xs font-bold text-amber-500 font-mono">
-                              {hasRefPrice ? formatRupiah(p.price_sell) : "Input di Kasir"}
+                              {hasRefPrice ? formatRupiah(p.price_sell) : "Input Harga Deal"}
                             </span>
                           </div>
                           <span className="p-1.5 rounded bg-amber-500/10 text-amber-500">
@@ -689,7 +689,7 @@ export default function TransactionsPage() {
 
                         <div>
                           <label className="block text-[10px] sm:text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                            Harga Deal / Satuan di Kasir (Rp) *
+                            Harga Deal / Satuan (Rp) *
                           </label>
                           <input
                             type="text"
@@ -1047,7 +1047,7 @@ export default function TransactionsPage() {
                     type="button"
                     onClick={() => {
                       exportToCSV(
-                        "Rekap_Penjualan_PropertiERP",
+                        "Rekap_Transaksi_SIM_ICO",
                         [
                           "No. Nota",
                           "Tanggal",
@@ -1344,7 +1344,7 @@ export default function TransactionsPage() {
                               <button
                                 onClick={() => printThermalReceiptPDF(trx)}
                                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--bg-sunken)] border border-[var(--border)] text-[var(--text-primary)] hover:border-amber-500/40 transition-colors"
-                                title="Cetak Struk Kasir Thermal 80mm / 58mm"
+                                title="Cetak Bukti Transaksi Thermal 80mm / 58mm"
                               >
                                 <Receipt className="w-3.5 h-3.5 text-amber-500" />
                                 Struk 80mm

@@ -99,7 +99,7 @@ func (s *BackupService) ExportSQL() ([]byte, string, error) {
 
 	var buf bytes.Buffer
 	buf.WriteString("-- ============================================================\n")
-	buf.WriteString("-- PropertiERP / World Furniture — Database Backup (.sql)\n")
+	buf.WriteString("-- SIM-ICO (PT. ICO PELOPOR INDONESIA) — Database Backup (.sql)\n")
 	buf.WriteString(fmt.Sprintf("-- Database : %s\n", s.dbName))
 	buf.WriteString(fmt.Sprintf("-- Exported : %s\n", time.Now().Format("2006-01-02 15:04:05")))
 	buf.WriteString("-- ============================================================\n\n")

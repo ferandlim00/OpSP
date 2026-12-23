@@ -22,7 +22,7 @@ func SeedDatabase(db *gorm.DB) {
 	// Hanya isi kalau tabel roles benar-benar masih 0
 	if roleCount == 0 {
 		roles := []models.Role{
-			{Name: models.RoleOwner, Description: "Pemilik Toko - Akses Penuh Sistem & Pengaturan"},
+			{Name: models.RoleOwner, Description: "Pimpinan / Owner - Akses Penuh Sistem & Pengaturan"},
 			{Name: models.RoleAdmin, Description: "Admin Operasional - Penjualan, Produk, Pengantaran, Stok"},
 			{Name: models.RoleEmployee, Description: "Karyawan - Absensi Harian, Pengantaran, Slip Gaji"},
 		}

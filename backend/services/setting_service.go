@@ -19,10 +19,10 @@ func NewSettingService(db *gorm.DB, cfg *config.Config) *SettingService {
 
 func (s *SettingService) GetAll() (map[string]string, error) {
 	defaults := map[string]string{
-		"store_name":                "PropertiERP",
-		"store_address":             "Jl. Raya Operasional No. 1",
+		"store_name":                "SIM-ICO",
+		"store_address":             "Jl. Yos Sudarso No.2a, Kp. Seraya, Kec. Batu Ampar, Kota Batam, Kepulauan Riau 29454",
 		"store_phone":               "0812-0000-0000",
-		"store_email":               "admin@propertierp.com",
+		"store_email":               "admin@sim-ico.internal",
 		"store_logo_url":            "",
 		"store_latitude":            fmt.Sprintf("%.6f", s.cfg.StoreLatitude),
 		"store_longitude":           fmt.Sprintf("%.6f", s.cfg.StoreLongitude),

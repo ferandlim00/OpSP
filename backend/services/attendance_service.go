@@ -118,7 +118,7 @@ func (s *AttendanceService) Record(userID uint, in RecordAttendanceInput) (*mode
 	if err := s.db.Where("user_id = ?", userID).First(&emp).Error; err != nil {
 		pos := "Staf Operasional"
 		if user.Role.Name == models.RoleAdmin {
-			pos = "Admin / Kasir"
+			pos = "Admin Operasional"
 		}
 		emp = models.Employee{
 			UserID:       user.ID,
@@ -178,7 +178,7 @@ func (s *AttendanceService) Record(userID uint, in RecordAttendanceInput) (*mode
 		}
 		dist := haversineMeters(storeLat, storeLng, in.Latitude, in.Longitude)
 		if dist > maxRadius {
-			return nil, fmt.Errorf("lokasi Anda berada di luar radius toko (jarak Anda: %.0f meter, batas maksimal: %.0f meter)", dist, maxRadius)
+			return nil, fmt.Errorf("lokasi Anda berada di luar radius kantor (jarak Anda: %.0f meter, batas maksimal: %.0f meter)", dist, maxRadius)
 		}
 	}
 

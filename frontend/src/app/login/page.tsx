@@ -13,7 +13,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
-  const [brandName, setBrandName] = useState("PropertiERP");
+  const [brandName, setBrandName] = useState("SIM-ICO");
 
   // Cek sesi JWT di tab baru: jika sudah login (token aktif di localStorage), langsung lempar ke /dashboard
   useEffect(() => {
@@ -70,7 +70,7 @@ export default function LoginPage() {
     <main className="min-h-screen flex items-center justify-center bg-[var(--bg-base)] px-4 py-12">
       <div className="max-w-md w-full space-y-6 bg-[var(--bg-surface)] p-8 rounded-xl shadow-sm border border-[var(--border)]">
 
-        {/* Brand Header — Mengikuti Nama Toko dari Pengaturan */}
+        {/* Brand Header — Mengikuti Nama Sistem/Perusahaan dari Pengaturan */}
         <header className="text-center">
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             {(() => {

@@ -74,7 +74,7 @@ export default function SettingsPage() {
   const restoreInputRef = useRef<HTMLInputElement | null>(null);
 
   const [form, setForm] = useState<Record<string, string>>({
-    store_name: "PropertiERP",
+    store_name: "SIM-ICO",
     store_address: "",
     store_phone: "",
     store_email: "",
@@ -165,7 +165,7 @@ export default function SettingsPage() {
         if (restoreInputRef.current) restoreInputRef.current.value = "";
         setDbNotice({
           type: "ok",
-          text: res.data.message || "Data toko berhasil dipulihkan.",
+          text: res.data.message || "Data perusahaan berhasil dipulihkan.",
         });
         window.dispatchEvent(new Event("settings-updated"));
         fetchSettings();
@@ -264,7 +264,7 @@ export default function SettingsPage() {
         setDetectingGps(false);
         setLocNotice({
           type: "ok",
-          text: "Titik lokasi toko berhasil diatur sesuai posisi perangkat Anda saat ini!",
+          text: "Titik lokasi kantor berhasil diatur sesuai posisi perangkat Anda saat ini!",
         });
       },
       () => {
@@ -320,7 +320,7 @@ export default function SettingsPage() {
     setSearchResults([]);
     setLocNotice({
       type: "ok",
-      text: `Titik toko berhasil dipilih: ${item.display_name}`,
+      text: `Titik lokasi kantor berhasil dipilih: ${item.display_name}`,
     });
   };
 
@@ -350,7 +350,7 @@ export default function SettingsPage() {
     } else {
       setLocNotice({
         type: "err",
-        text: "Link belum memuat titik lokasi. Buka Google Maps di browser, klik titik toko Anda, lalu salin link panjang dari bilah alamat (address bar).",
+        text: "Link belum memuat titik lokasi. Buka Google Maps di browser, klik titik lokasi kantor Anda, lalu salin link panjang dari bilah alamat (address bar).",
       });
     }
   };
@@ -372,7 +372,7 @@ export default function SettingsPage() {
           <header className="flex items-center justify-between">
             <h1 className="text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
               <Settings className="w-5 h-5 text-amber-500" />
-              <span>Pengaturan Toko</span>
+              <span>Pengaturan Sistem</span>
             </h1>
           </header>
 
@@ -399,7 +399,7 @@ export default function SettingsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className={labelCls}>Nama Sistem / Toko</label>
+                    <label className={labelCls}>Nama Sistem / Perusahaan</label>
                     <input
                       type="text"
                       value={form.store_name || ""}
@@ -567,12 +567,12 @@ export default function SettingsPage() {
                       <div className="flex items-center gap-2">
                         <ShieldCheck className="w-4 h-4 text-amber-500 shrink-0" />
                         <span className="text-xs font-bold text-[var(--text-primary)]">
-                          Wajib Berada di Lokasi Toko saat Absen
+                          Wajib Berada di Lokasi Kantor saat Absen
                         </span>
                       </div>
                       <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                         {form.attendance_gps_enabled !== "false"
-                          ? "Aktif — Karyawan hanya bisa absen jika berada di dalam radius lokasi toko."
+                          ? "Aktif — Karyawan hanya bisa absen jika berada di dalam radius lokasi kantor."
                           : "Bebas Lokasi — Karyawan/sopir bisa absen dari mana saja (tanpa batas jarak)."}
                       </p>
                     </div>
@@ -685,12 +685,12 @@ export default function SettingsPage() {
                 </div>
               </section>
 
-              {/* Pengaturan Lokasi Toko & Aturan Presensi yang Manusiawi */}
+              {/* Pengaturan Lokasi Kantor & Aturan Presensi yang Manusiawi */}
               <section className="p-6 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-5">
                 <div className="border-b border-[var(--border)] pb-3">
                   <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-amber-500" />
-                    Lokasi Toko & Parameter Kehadiran
+                    Lokasi Kantor & Parameter Kehadiran
                   </h2>
                 </div>
 
@@ -703,7 +703,7 @@ export default function SettingsPage() {
                   <>
                     {form.attendance_gps_enabled === "false" ? (
                       <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-500 font-medium">
-                        Mode <strong>Bebas Lokasi</strong> sedang aktif: Karyawan dapat melakukan absen masuk & pulang dari mana saja tanpa dibatasi radius lokasi toko.
+                        Mode <strong>Bebas Lokasi</strong> sedang aktif: Karyawan dapat melakukan absen masuk & pulang dari mana saja tanpa dibatasi radius lokasi kantor.
                       </div>
                     ) : (
                       <div className="space-y-4">
@@ -723,10 +723,10 @@ export default function SettingsPage() {
                         <div className="p-4 rounded-xl bg-[var(--bg-sunken)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="space-y-0.5">
                             <p className="text-xs font-bold text-[var(--text-primary)]">
-                              Cara 1: Sedang Berada di Toko Sekarang?
+                              Cara 1: Sedang Berada di Kantor Sekarang?
                             </p>
                             <p className="text-xs text-[var(--text-secondary)]">
-                              Klik tombol di samping untuk langsung mengunci posisi toko sesuai lokasi perangkat Anda saat ini.
+                              Klik tombol di samping untuk langsung mengunci posisi kantor sesuai lokasi perangkat Anda saat ini.
                             </p>
                           </div>
                           <button
@@ -798,7 +798,7 @@ export default function SettingsPage() {
 
                           <div className="p-4 rounded-xl bg-[var(--bg-sunken)] border border-[var(--border)] space-y-2.5">
                             <label className="block text-xs font-bold text-[var(--text-primary)]">
-                              Cara 3: Tempel Link Google Maps Toko
+                              Cara 3: Tempel Link Google Maps Kantor
                             </label>
                             <div className="relative">
                               <input
@@ -823,7 +823,7 @@ export default function SettingsPage() {
                           <div className="px-4 py-2.5 bg-[var(--bg-surface)] border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
                             <div className="text-xs">
                               <span className="font-bold text-[var(--text-primary)]">
-                                Pratinjau Titik Peta Toko Saat Ini
+                                Pratinjau Titik Peta Kantor Saat Ini
                               </span>
                               {detectedPlaceName && (
                                 <p className="text-xs text-[var(--text-secondary)] truncate max-w-lg">
@@ -843,7 +843,7 @@ export default function SettingsPage() {
                           </div>
                           <div className="h-52 w-full">
                             <iframe
-                              title="Peta Lokasi Toko"
+                              title="Peta Lokasi Kantor"
                               width="100%"
                               height="100%"
                               style={{ border: 0 }}
@@ -866,7 +866,7 @@ export default function SettingsPage() {
                         {/* Pilihan Cepat Jarak Radius Absen */}
                         <div className="space-y-2 pt-1">
                           <label className={labelCls}>
-                            Jarak Maksimal Karyawan Bisa Absen dari Titik Toko (Radius)
+                            Jarak Maksimal Karyawan Bisa Absen dari Titik Kantor (Radius)
                           </label>
                           <div className="flex flex-wrap items-center gap-2">
                             {[
@@ -907,11 +907,11 @@ export default function SettingsPage() {
                       </div>
                     )}
 
-                    {/* Parameter Jam Kerja Standar Toko (Gaji diatur spesifik per orang di Manajemen Karyawan) */}
+                    {/* Parameter Jam Kerja Standar Kantor (Gaji diatur spesifik per orang di Manajemen Karyawan) */}
                     <div className="space-y-3 pt-3 border-t border-[var(--border)]">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className={labelCls}>Jam Masuk Standar Toko</label>
+                          <label className={labelCls}>Jam Masuk Standar Kantor</label>
                           <input
                             type="time"
                             value={form.work_start_time || "08:00"}
@@ -922,7 +922,7 @@ export default function SettingsPage() {
                           />
                         </div>
                         <div>
-                          <label className={labelCls}>Jam Pulang Standar Toko</label>
+                          <label className={labelCls}>Jam Pulang Standar Kantor</label>
                           <input
                             type="time"
                             value={form.work_end_time || "17:00"}
@@ -998,7 +998,7 @@ export default function SettingsPage() {
                     1. Simpan Cadangan Data
                   </p>
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                    Unduh salinan seluruh data produk, transaksi, pelanggan, karyawan, dan pengaturan toko ke perangkat Anda.
+                    Unduh salinan seluruh data produk, transaksi, pelanggan, karyawan, dan pengaturan perusahaan ke perangkat Anda.
                   </p>
                 </div>
                 <button
@@ -1018,14 +1018,14 @@ export default function SettingsPage() {
                 </button>
               </div>
 
-              {/* Pulihkan Data Toko */}
+              {/* Pulihkan Data Perusahaan */}
               <div className="p-4 rounded-xl bg-[var(--bg-sunken)] border border-[var(--border)] flex flex-col justify-between gap-3">
                 <div className="space-y-1">
                   <p className="text-xs font-bold text-[var(--text-primary)]">
-                    2. Pulihkan Data Toko
+                    2. Pulihkan Data Perusahaan
                   </p>
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                    Pilih file cadangan yang pernah disimpan sebelumnya untuk memulihkan seluruh data toko.
+                    Pilih file cadangan yang pernah disimpan sebelumnya untuk memulihkan seluruh data perusahaan.
                   </p>
                 </div>
 

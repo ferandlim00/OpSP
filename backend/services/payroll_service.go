@@ -117,7 +117,7 @@ func (s *PayrollService) CalculatePreview(userID uint, startStr, endStr string) 
 	if err := s.db.Where("user_id = ?", user.ID).First(&emp).Error; err != nil {
 		pos := "Staf Operasional"
 		if user.Role.Name == models.RoleAdmin {
-			pos = "Admin / Kasir"
+			pos = "Admin Operasional"
 		}
 		emp = models.Employee{
 			UserID:       user.ID,
